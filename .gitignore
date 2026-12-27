@@ -1,6 +1,6 @@
 node_modules/
 www/
-android/
+/android/
 signing-output/
 *.jks
 *.keystore

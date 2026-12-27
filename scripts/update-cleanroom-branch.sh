@@ -44,7 +44,10 @@ fi
 PREVIOUS_RUN_ID="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$BRANCH" --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)"
 # Apply the reviewed archive on top of the existing isolated branch.
 # This is a normal forward commit; main and all other refs remain untouched.
-tar -xzf "$ARCHIVE" --strip-components=1 -C .
+# Never extract repository metadata from a source archive over the live clone.
+# The archive is a source snapshot only; this script owns the destination .git.
+tar --exclude='./.git' --exclude='.git' --exclude='*/.git' \
+  -xzf "$ARCHIVE" --strip-components=1 -C .
 git add -A
 git diff --cached --check
 if git diff --cached --quiet; then
@@ -56,7 +59,7 @@ GH_LOGIN="$(gh api user --jq '.login')"
 GH_ID="$(gh api user --jq '.id')"
 git config user.name "$GH_LOGIN"
 git config user.email "${GH_ID}+${GH_LOGIN}@users.noreply.github.com"
-git commit -m 'Fix Android SDK setup for clean-room build'
+git commit -m 'Repair clean-room Android build source audit'
 git push origin "$BRANCH"
 
 wait_for_latest_run() {

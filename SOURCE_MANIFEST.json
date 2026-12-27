@@ -16,8 +16,8 @@
   },
   {
     "path": "reference/android/build.gradle",
-    "size": 636,
-    "sha256": "9c4d6e6418d24f903a6d8710a3d829acbf4dbd14959a6617643f5e03f5bd53ae"
+    "size": 632,
+    "sha256": "2b8ea5d22103d51aeb9aa68343f574f33d4b2bfe79fa94e47bc1fa28a9d22cef"
   },
   {
     "path": "reference/android/gradle/wrapper/gradle-wrapper.properties",
