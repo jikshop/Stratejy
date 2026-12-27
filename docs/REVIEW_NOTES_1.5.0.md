@@ -56,3 +56,16 @@ A Termux bridge script is included only to create/push the isolated `cleanroom-r
 
 These checks do not replace a real Gradle build, emulator/device test, or signed
 upgrade test from the installed 1.4.0 application.
+
+
+## CI correction after first isolated-branch run
+
+The first GitHub Actions run stopped during Android SDK setup because the v3
+setup action requested Google's retired `tools` SDK package. The workflow now
+uses `android-actions/setup-android@v4` and explicitly installs only
+`platform-tools`; Android platform 35 and build-tools 35.0.0 remain installed
+by the following SDK manager step. A separate Termux bridge script updates the
+already-existing `cleanroom-release` branch with a normal forward commit,
+checks `git diff --cached --check`, watches a newly-triggered CI run, and then
+continues the lockfile bootstrap and final artifact verification. It never
+force-pushes or changes `main`.
