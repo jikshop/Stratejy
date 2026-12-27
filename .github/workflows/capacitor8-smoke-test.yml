@@ -1,4 +1,4 @@
-name: Capacitor 8 Android Build Test
+name: Capacitor 8 Real App Build Test
 
 on:
   push:
@@ -9,13 +9,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: capacitor8-smoke-test
+  group: capacitor8-real-app-test
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -32,25 +32,34 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Configure preinstalled Android SDK
+      - name: Configure Android SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          test -d "$ANDROID_HOME/platform-tools"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          test -d "$ANDROID_HOME"
 
-      - name: Create isolated Capacitor test project
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | sort -V | tail -n 1)
+
+          test -n "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER"
+
+          yes | "$SDKMANAGER" --licenses
+
+          "$SDKMANAGER" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
+
+      - name: Create isolated real application project
         run: |
-          mkdir -p /tmp/capacitor8-test/www
-          cd /tmp/capacitor8-test
+          TEST_DIR="/tmp/rahbord-cap8-real"
+          mkdir -p "$TEST_DIR/www"
 
-          echo '<!doctype html><html><body>Capacitor 8 test</body></html>' > www/index.html
+          cp -a www/. "$TEST_DIR/www/"
 
-          cat > package.json <<'JSON'
+          cat > "$TEST_DIR/package.json" <<'JSON'
           {
-            "name": "rahbord-cap8-test",
-            "version": "1.0.0",
+            "name": "daftarche-rahbord-cap8-test",
+            "version": "1.5.0",
             "private": true,
             "dependencies": {
               "@capacitor/core": "8.7.2",
@@ -62,33 +71,82 @@ jobs:
           }
           JSON
 
-          cat > capacitor.config.json <<'JSON'
+          cat > "$TEST_DIR/capacitor.config.json" <<'JSON'
           {
-            "appId": "ir.azmoonyar.cap8test",
-            "appName": "Capacitor Test",
-            "webDir": "www"
+            "appId": "ir.azmoonyar.daftarchestrategy",
+            "appName": "دفترچه راهبرد",
+            "webDir": "www",
+            "bundledWebRuntime": false,
+            "server": {
+              "androidScheme": "https"
+            }
           }
           JSON
 
+          cd "$TEST_DIR"
+
           npm install --no-audit --no-fund
           npx cap add android
+          npx cap sync android
 
-      - name: Build debug APK
+      - name: Install native application sources
         run: |
-          cd /tmp/capacitor8-test/android
+          TEST_DIR="/tmp/rahbord-cap8-real"
+
+          export ANDROID_MAIN_SRC="$TEST_DIR/android/app/src/main"
+
+          bash scripts/prepare-android.sh
+
+          echo "===== VERIFY NATIVE JAVA SOURCES ====="
+
+          JAVA_DIR="$ANDROID_MAIN_SRC/java/ir/azmoonyar/daftarchestrategy"
+
+          for source in \
+            MainActivity.java \
+            RahbordNativePlugin.java \
+            RahbordOverlayService.java \
+            RahbordReminderReceiver.java \
+            RahbordBootReceiver.java
+          do
+            test -s "$JAVA_DIR/$source"
+            echo "FOUND: $source"
+          done
+
+          echo "===== VERIFY MANIFEST COMPONENTS ====="
+
+          MANIFEST="$ANDROID_MAIN_SRC/AndroidManifest.xml"
+
+          grep -q "RahbordOverlayService" "$MANIFEST"
+          grep -q "RahbordReminderReceiver" "$MANIFEST"
+          grep -q "RahbordBootReceiver" "$MANIFEST"
+          grep -q "FOREGROUND_SERVICE_SPECIAL_USE" "$MANIFEST"
+          grep -q "BOOT_COMPLETED" "$MANIFEST"
+
+          echo "Manifest checks passed."
+
+      - name: Build real application debug APK
+        run: |
+          cd /tmp/rahbord-cap8-real/android
           ./gradlew assembleDebug --no-daemon
 
       - name: Verify APK
         run: |
-          APK="/tmp/capacitor8-test/android/app/build/outputs/apk/debug/app-debug.apk"
+          APK="/tmp/rahbord-cap8-real/android/app/build/outputs/apk/debug/app-debug.apk"
+
           test -s "$APK"
+
+          echo "===== APK INFORMATION ====="
           ls -lh "$APK"
           sha256sum "$APK"
 
-      - name: Upload test APK
+          echo "===== APK PACKAGE ====="
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" \
+            dump badging "$APK" | head -n 5
+
+      - name: Upload real application test APK
         uses: actions/upload-artifact@v4
         with:
-          name: capacitor-8-debug-test
-          path: /tmp/capacitor8-test/android/app/build/outputs/apk/debug/app-debug.apk
+          name: daftarche-rahbord-capacitor8-debug
+          path: /tmp/rahbord-cap8-real/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
