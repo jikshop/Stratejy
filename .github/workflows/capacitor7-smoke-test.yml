@@ -1,0 +1,155 @@
+name: Capacitor 7 Real App Build Test
+
+on:
+  push:
+    branches:
+      - test/capacitor-8-build
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capacitor7-real-app-test
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Configure Android SDK
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | sort -V | tail -n 1)
+
+          test -n "$SDKMANAGER"
+
+          yes | "$SDKMANAGER" --licenses
+
+          "$SDKMANAGER" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Create isolated Capacitor 7 project
+        run: |
+          TEST_DIR="/tmp/rahbord-cap7-real"
+
+          mkdir -p "$TEST_DIR/www"
+          cp -a www/. "$TEST_DIR/www/"
+
+          cat > "$TEST_DIR/package.json" <<'JSON'
+          {
+            "name": "daftarche-rahbord-cap7-test",
+            "version": "1.5.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "7.6.11",
+              "@capacitor/android": "7.6.11"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "7.6.11"
+            }
+          }
+          JSON
+
+          cat > "$TEST_DIR/capacitor.config.json" <<'JSON'
+          {
+            "appId": "ir.azmoonyar.daftarchestrategy",
+            "appName": "دفترچه راهبرد",
+            "webDir": "www",
+            "bundledWebRuntime": false,
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          JSON
+
+          cd "$TEST_DIR"
+
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: Install native application sources
+        run: |
+          TEST_DIR="/tmp/rahbord-cap7-real"
+
+          export ANDROID_MAIN_SRC="$TEST_DIR/android/app/src/main"
+
+          bash scripts/prepare-android.sh
+
+          JAVA_DIR="$ANDROID_MAIN_SRC/java/ir/azmoonyar/daftarchestrategy"
+
+          for source in \
+            MainActivity.java \
+            RahbordNativePlugin.java \
+            RahbordOverlayService.java \
+            RahbordReminderReceiver.java \
+            RahbordBootReceiver.java
+          do
+            test -s "$JAVA_DIR/$source"
+            echo "FOUND: $source"
+          done
+
+          MANIFEST="$ANDROID_MAIN_SRC/AndroidManifest.xml"
+
+          grep -q "RahbordOverlayService" "$MANIFEST"
+          grep -q "RahbordReminderReceiver" "$MANIFEST"
+          grep -q "RahbordBootReceiver" "$MANIFEST"
+          grep -q "FOREGROUND_SERVICE_SPECIAL_USE" "$MANIFEST"
+          grep -q "BOOT_COMPLETED" "$MANIFEST"
+
+          echo "Manifest checks passed."
+
+      - name: Build real application debug APK
+        run: |
+          cd /tmp/rahbord-cap7-real/android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK
+        run: |
+          APK="/tmp/rahbord-cap7-real/android/app/build/outputs/apk/debug/app-debug.apk"
+
+          test -s "$APK"
+
+          echo "===== APK INFORMATION ====="
+          ls -lh "$APK"
+          sha256sum "$APK"
+
+          echo "===== PACKAGE INFORMATION ====="
+
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" \
+            dump badging "$APK" | head -n 8
+
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" \
+            verify --verbose "$APK"
+
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" \
+            -c -v 4 "$APK"
+
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" \
+            dump badging "$APK" | grep -F \
+            "name='ir.azmoonyar.daftarchestrategy'"
+
+      - name: Upload real application test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftarche-rahbord-capacitor7-debug
+          path: /tmp/rahbord-cap7-real/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
