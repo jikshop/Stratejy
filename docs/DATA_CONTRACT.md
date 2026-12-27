@@ -12,6 +12,7 @@ origin and storage keys. No destructive migration is permitted.
 JSON object:
 - strategies: array
 - runs: array
+- activeRunId: string | null (optional legacy-compatible pointer to the active run)
 
 Strategy fields:
 - id
@@ -81,6 +82,9 @@ Legacy string flag:
    upgrade and data verification succeed.
 9. Keep the origin https://localhost.
 10. Do not use Android backup restoration as the only migration method.
+11. On cold start, restore activeRunId; if absent, recover the most recent active run without discarding any run.
+12. A normal Start action resumes the existing active run for that strategy; only the explicit Restart action creates another run.
+13. All application-owned writes must pass through the verified persistence gateway and read-back check.
 
 ## Release gate
 

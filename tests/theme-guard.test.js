@@ -27,6 +27,9 @@ function environment(initial) {
   };
   const context = {
     localStorage,
+    readStoredValue(key) { return localStorage.getItem(key); },
+    writeStoredValue(key, value) { localStorage.setItem(key, value); return localStorage.getItem(key) === value; },
+    removeStoredValue(key) { localStorage.removeItem(key); return localStorage.getItem(key) === null; },
     console: { error() {} },
     toast(message) { messages.push(message); },
     document: {

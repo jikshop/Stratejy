@@ -296,7 +296,17 @@
   },
   {
     "path": "tests/step-note-persistence.test.js",
-    "size": 2385,
-    "sha256": "5563c0708440ecd4320f9b8f6127e96f5509c90a776d229fd8d726d04b19d935"
+    "size": 1785,
+    "sha256": "0076b03c0769efa66fce2314ee580d3f3d38157f50395ac9d878aee6a96cbefa"
+  },
+  {
+    "path": "tests/run-lifecycle.test.js",
+    "size": 3074,
+    "sha256": "544ac106a8dd1719a78b5d5ffd74430b5c2b986bff0504a871125d49e13438f1"
+  },
+  {
+    "path": "tests/persistence-gateway.test.js",
+    "size": 2231,
+    "sha256": "e5d190e87721ae0a81318071fda946be735fa9c8cd3f636d2ab558eb20c288da"
   }
 ]
