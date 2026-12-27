@@ -1,0 +1,9 @@
+{
+  "appId": "ir.azmoonyar.daftarchestrategy",
+  "appName": "دفترچه استراتژی",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

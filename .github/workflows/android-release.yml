@@ -1,0 +1,124 @@
+name: Android Signed Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Verify signing secrets exist
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KS" || { echo 'Missing ANDROID_KEYSTORE_BASE64'; exit 1; }
+          test -n "$ALIAS" || { echo 'Missing ANDROID_KEY_ALIAS'; exit 1; }
+          test -n "$STORE_PASS" || { echo 'Missing ANDROID_KEYSTORE_PASSWORD'; exit 1; }
+          test -n "$KEY_PASS" || { echo 'Missing ANDROID_KEY_PASSWORD'; exit 1; }
+
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate native Android project
+        run: npx cap add android
+
+      - name: Set Android version metadata
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          s, count_code = re.subn(r'(?m)^(\s*versionCode\s+)\d+', lambda m: m.group(1) + os.environ['BUILD_NUMBER'], s, count=1)
+          version = os.environ['REF_NAME']
+          if version.startswith('v'):
+              version = version[1:]
+          else:
+              version = '1.3.0-dev.' + os.environ['BUILD_NUMBER']
+          s, count_name = re.subn(r"""(?m)^(\s*versionName\s+)["'][^"']*["']""", lambda m: m.group(1) + '"' + version + '"', s, count=1)
+          if count_code != 1 or count_name != 1:
+              raise SystemExit('Could not safely update Android versionCode/versionName in build.gradle')
+          p.write_text(s)
+          print('Android version:', version, '| versionCode:', os.environ['BUILD_NUMBER'])
+          PY
+
+      - name: Sync web application into Android project
+        run: npx cap sync android
+
+      - name: Build unsigned release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Sign release APK
+        id: sign
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: android/app/build/outputs/apk/release
+          signingKeyBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        env:
+          BUILD_TOOLS_VERSION: '35.0.0'
+
+      - name: Verify APK signature and prepare release filename
+        id: apk
+        env:
+          SIGNED_APK: ${{ steps.sign.outputs.signedReleaseFile }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          test -f "$SIGNED_APK"
+          APK="daftarche-strategy-${REF_NAME}.apk"
+          cp "$SIGNED_APK" "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftarche-strategy-${{ github.ref_name }}
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.path }}
+          generate_release_notes: true
