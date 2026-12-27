@@ -8,3 +8,10 @@
 - Browser/PWA mode retains the browser download path, but its UI message no longer claims verified disk persistence.
 - Backup format v2 and restore validation remain compatible; existing app data is not migrated or rewritten by backup export.
 - Device-level Storage Access Framework behavior and restore round-trip must still be verified on a physical Android device after signed CI build.
+
+## Responsive strategy roadmap
+- The strategy path now uses a responsive CSS grid with auto-fitting columns.
+- Steps wrap into additional rows as available screen width decreases; labels wrap within their cells and do not impose a content-sized minimum width.
+- The same layout is used in both source and packaged web entrypoints.
+- A regression test checks wrapping rules, small-screen sizing, synchronized entrypoints, and preservation of step rendering order.
+- Connector bars are hidden in the grid layout to prevent them from forcing a horizontal overflow; numbered step circles preserve sequence.

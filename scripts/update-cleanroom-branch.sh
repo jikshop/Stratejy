@@ -82,7 +82,7 @@ GH_LOGIN="$(gh api user --jq '.login')"
 GH_ID="$(gh api user --jq '.id')"
 git config user.name "$GH_LOGIN"
 git config user.email "${GH_ID}+${GH_LOGIN}@users.noreply.github.com"
-git commit -m "Repair verified Android backup export (${VERSION})"
+git commit -m "Finalize verified backup and responsive roadmap (${VERSION})"
 git push origin "$BRANCH"
 
 wait_for_latest_run() {

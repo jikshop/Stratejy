@@ -6,8 +6,8 @@
   },
   {
     "path": "README.md",
-    "size": 6748,
-    "sha256": "386efa78ac8b23103e149c111555519921dd2b52f2d8791d18425e2b3d5498ba"
+    "size": 7312,
+    "sha256": "0dec53b758ecfd478299d263569f9ce7ce4c28a42fd7729b2ba7853190637448"
   },
   {
     "path": "android-template/app/build.gradle",
@@ -26,13 +26,13 @@
   },
   {
     "path": "docs/REVIEW_NOTES_1.5.4.md",
-    "size": 1039,
-    "sha256": "3c6dd0c3f197949c5275c29b2b1f2ad7f13644f8c59685c79c885b031c1a7c61"
+    "size": 1643,
+    "sha256": "e0e4bd4cd5a81273eb9bd0b965cd546aed08af89fecf365e98e72892217b4806"
   },
   {
     "path": "package.json",
-    "size": 1130,
-    "sha256": "df360f8569a91059d749a7d55db9373907b5885bcc012df047a7c229b36e8261"
+    "size": 1212,
+    "sha256": "5d39074c2e56c0b86a7c1bfe59d9c4245e675fd7d4fea5b38868cdec605e2dfc"
   },
   {
     "path": "reference/README.md",
@@ -271,8 +271,8 @@
   },
   {
     "path": "scripts/update-cleanroom-branch.sh",
-    "size": 7218,
-    "sha256": "2c4d9f85d5c2d3b10d63bd0a409fb84c9105fdcc6379732922a29cf1f6504c60"
+    "size": 7228,
+    "sha256": "2162b1bc49eff097069211e283189e6bec7f34b1d27d495578a59887105403ef"
   },
   {
     "path": "source/native-java/RahbordNativePlugin.java",
@@ -336,8 +336,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 94380,
-    "sha256": "008f228cdacb87c9ab82d1827ba7f66a0ab74262df75b2a961a40b7b99a964d3"
+    "size": 94583,
+    "sha256": "4dad85bc8c56a484632e3ce6d1ff484fc6a698b5f82f1c1c1c10ce4f999b761e"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -375,6 +375,11 @@
     "sha256": "e5d190e87721ae0a81318071fda946be735fa9c8cd3f636d2ab558eb20c288da"
   },
   {
+    "path": "tests/roadmap-layout.test.js",
+    "size": 1390,
+    "sha256": "5772b6d5c11b515f661f330a4f72d35f86e1d63f89d53b3355b3fb68f904fd04"
+  },
+  {
     "path": "tests/run-lifecycle.test.js",
     "size": 3074,
     "sha256": "544ac106a8dd1719a78b5d5ffd74430b5c2b986bff0504a871125d49e13438f1"
@@ -386,8 +391,8 @@
   },
   {
     "path": "web/index.html",
-    "size": 94380,
-    "sha256": "008f228cdacb87c9ab82d1827ba7f66a0ab74262df75b2a961a40b7b99a964d3"
+    "size": 94583,
+    "sha256": "4dad85bc8c56a484632e3ce6d1ff484fc6a698b5f82f1c1c1c10ce4f999b761e"
   },
   {
     "path": "web/sw.js",
