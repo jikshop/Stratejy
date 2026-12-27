@@ -1,7 +1,9 @@
 name: Capacitor 8 Android Build Test
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - test/capacitor-8-build
 
 permissions:
   contents: read
