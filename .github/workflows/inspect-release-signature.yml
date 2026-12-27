@@ -1,0 +1,59 @@
+name: Inspect Previous Release Signature
+
+on:
+  push:
+    branches:
+      - test/capacitor-8-build
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: inspect-release-signature
+  cancel-in-progress: true
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Download previous release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/old-release"
+
+          gh run download 52097436781 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name daftarche-raahbord-v1.4.0 \
+            --dir "$RUNNER_TEMP/old-release"
+
+      - name: Configure Android build tools
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | sort -V | tail -n 1)
+
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "build-tools;35.0.0"
+
+      - name: Verify package and signing certificate
+        run: |
+          APK="$RUNNER_TEMP/old-release/daftarche-raahbord-v1.4.0.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+
+          test -s "$APK"
+
+          echo "===== APK SHA256 ====="
+          sha256sum "$APK"
+
+          echo
+          echo "===== PACKAGE INFORMATION ====="
+          "$AAPT" dump badging "$APK" | head -n 8
+
+          echo
+          echo "===== SIGNATURE CERTIFICATE ====="
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
