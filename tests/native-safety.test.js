@@ -38,8 +38,13 @@ assert.ok(gradle.includes("apply from: 'capacitor.build.gradle'"));
 assert.ok(gradle.includes("apply plugin: 'com.android.application'"));
 assert.ok(gradle.includes("implementation project(':capacitor-cordova-android-plugins')"));
 assert.ok(gradle.includes('JavaVersion.VERSION_21'));
-assert.ok(fs.readFileSync('reference/android/build.gradle', 'utf8').includes('com.android.tools.build:gradle:8.7.2'));
-assert.ok(fs.readFileSync('reference/android/gradle/wrapper/gradle-wrapper.properties', 'utf8').includes('gradle-8.11.1-all.zip'));
+// Validate the Android toolchain versions at the point where the generated
+// project is actually checked. Historical reference snapshots are not build
+// inputs and may be absent from a branch checkout without affecting the build.
+assert.ok(prepare.includes('com.android.tools.build:gradle:8.7.2'),
+  'generated Android project must use Android Gradle Plugin 8.7.2');
+assert.ok(prepare.includes('gradle-8.11.1-all.zip'),
+  'generated Android project must use Gradle wrapper 8.11.1');
 assert.ok(!gradle.includes('plugins {'), 'use the Capacitor 7.6.11 Gradle plugin application style');
 assert.ok(workflow.includes('uses: android-actions/setup-android@v4'));
 assert.ok(workflow.includes('packages: platform-tools'));
