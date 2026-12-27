@@ -56,4 +56,24 @@ jobs:
 
           echo
           echo "===== SIGNATURE CERTIFICATE ====="
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" \
+            | tee "$RUNNER_TEMP/signature-report.txt"
+
+          {
+            echo "APK SHA256:"
+            sha256sum "$APK"
+            echo
+            echo "PACKAGE:"
+            "$AAPT" dump badging "$APK" | head -n 8
+            echo
+            echo "SIGNATURE:"
+            cat "$RUNNER_TEMP/signature-report.txt"
+          } > "$RUNNER_TEMP/release-signature-report.txt"
+
+      - name: Upload signature report
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-v1.4.0-signature-report
+          path: ${{ runner.temp }}/release-signature-report.txt
+          if-no-files-found: error
+          retention-days: 30
