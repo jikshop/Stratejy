@@ -2,12 +2,12 @@
   {
     "path": "android-template/app/build.gradle",
     "size": 1364,
-    "sha256": "dd69cc2e05d80a342d2803828f5cb9839e31f6e2d501218aaffb9587ee2b7186"
+    "sha256": "23a14e74e84aebb0e0f56f20ff50ba328ecb01bd662add91f7b713d0e3395c7d"
   },
   {
     "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 17536,
-    "sha256": "09758f8c10b98937c028bad5af303afced5355a35dc6781cc068f60eaf668e9d"
+    "size": 23440,
+    "sha256": "7c916012b4214b91b8e7349c4de94b84f6fcfeeabeaa0c508cf0d9fd9cab0290"
   },
   {
     "path": "reference/README.md",
@@ -231,13 +231,13 @@
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/MainActivity.java",
-    "size": 330,
-    "sha256": "e2f8a8c20793f17f2e031636a8daa34fb0f4898d64605e40ab147b75aaa7b3aa"
+    "size": 2365,
+    "sha256": "a3db1be44454c6de800c842717d466f8c996e94ffff31615f99f18f53e8b2df0"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordBootReceiver.java",
-    "size": 3590,
-    "sha256": "febdbd2e4867a97e2d3a29bf94c6337f4b85c139614dc0ff43cfa91deb838a44"
+    "size": 3737,
+    "sha256": "442c8830b0e7438846a9c8cee8382ae06502e525033376015da8d25aa81268d0"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordBootReceiver.java.before-hardening",
@@ -246,13 +246,13 @@
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 17536,
-    "sha256": "09758f8c10b98937c028bad5af303afced5355a35dc6781cc068f60eaf668e9d"
+    "size": 23440,
+    "sha256": "7c916012b4214b91b8e7349c4de94b84f6fcfeeabeaa0c508cf0d9fd9cab0290"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordOverlayService.java",
-    "size": 12636,
-    "sha256": "c57ce41470a955b13af05b906dbeaddbb7eba257bce1c94c2ba4caf7407ce22f"
+    "size": 16610,
+    "sha256": "3dd56192987c43ba36e619ba1aeca21161b1b7a7897bf8a71221b2d5807ce8e9"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordOverlayService.java.before-hardening",
@@ -261,8 +261,8 @@
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordReminderReceiver.java",
-    "size": 4008,
-    "sha256": "7881ca5dfe6ee8b9abf0ca05b22b7ec2b061a5ed313af402d519fcf581fa3eb5"
+    "size": 6990,
+    "sha256": "aa095149f3b570ff587bcd47b44c0fa9f3e93b0e36c97000aeb4016da00b5141"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordReminderReceiver.java.before-hardening",
@@ -286,8 +286,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 88352,
-    "sha256": "dffc8fec0063b6fb84c08bb7130ac7987c53fa82936f6fd0c73ebc38f7f75084"
+    "size": 93814,
+    "sha256": "fc14245e1ab984e071c33b90c75c3853079a4d8d77dc26cadbd0ceb7eaed9813"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -302,12 +302,12 @@
   {
     "path": "source/web/sw.js",
     "size": 1147,
-    "sha256": "f1a836f6e5acd25fe31f6e5517c3360188f78552e70d359cbc7c28d4d25c582e"
+    "sha256": "9fc9b664398fb336c497021537127dd3a51f176747d7cfb8a8e839574d8908de"
   },
   {
     "path": "tests/backup-format.test.js",
-    "size": 4221,
-    "sha256": "4b4ee44f87738730fa9596d0e7ff0b41ba7f13bffc16708280d5ed1741ef6497"
+    "size": 4684,
+    "sha256": "aebdcf87846a3004d917440d2490e10362081561f01f6d9535cd26ba21d22fe2"
   },
   {
     "path": "tests/persistence-gateway.test.js",
@@ -326,12 +326,12 @@
   },
   {
     "path": "web/index.html",
-    "size": 88352,
-    "sha256": "dffc8fec0063b6fb84c08bb7130ac7987c53fa82936f6fd0c73ebc38f7f75084"
+    "size": 93814,
+    "sha256": "fc14245e1ab984e071c33b90c75c3853079a4d8d77dc26cadbd0ceb7eaed9813"
   },
   {
     "path": "web/sw.js",
     "size": 1147,
-    "sha256": "f1a836f6e5acd25fe31f6e5517c3360188f78552e70d359cbc7c28d4d25c582e"
+    "sha256": "9fc9b664398fb336c497021537127dd3a51f176747d7cfb8a8e839574d8908de"
   }
 ]

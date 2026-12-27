@@ -45,6 +45,9 @@ assert.throws(() => api.validateNotebook({ ...notebook, runs: [{ ...notebook.run
 assert.strictEqual(api.validateTheme({ level: 'balanced', mode: 'system', accent: 'teal', density: 'comfortable', futureThemeFlag: 1 }), true);
 assert.throws(() => api.validateTheme({ mode: 'neon' }), /پوسته/);
 assert.strictEqual(api.validateReminders([{ id: 12, at: Date.now() + 60000, title: 'عنوان', body: 'متن' }]), true);
+assert.strictEqual(api.validateReminders([{ id: 13, at: Date.now() + 60000, title: 'چرخه', body: 'متن', repeat: 'weekly', scope: 'cycle' }]), true);
+assert.throws(() => api.validateReminders([{ id: 14, at: Date.now() + 60000, title: 'عنوان', body: 'متن', repeat: 'monthly' }]), /یادآور/);
+assert.throws(() => api.validateReminders([{ id: 15, at: Date.now() + 60000, title: 'عنوان', body: 'متن', scope: 'unknown' }]), /یادآور/);
 assert.throws(() => api.validateReminders([{ id: -1, at: 0, title: '', body: '' }]), /یادآور/);
 const canonicalA = api.canonicalBackupValue({ z: 1, a: { y: 2, b: 3 } });
 const canonicalB = api.canonicalBackupValue({ a: { b: 3, y: 2 }, z: 1 });

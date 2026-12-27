@@ -69,6 +69,25 @@ Legacy string flag:
 - "1" means enabled
 - missing key means disabled
 
+### Native Android preferences
+
+`rahbord_reminders` stores one JSON record per reminder under `r_<id>`:
+- `at`: next scheduled Unix timestamp in milliseconds
+- `title`, `body`
+- `repeat`: `none`, `daily`, or `weekly` (legacy records default to `none`)
+- `scope`: `custom`, `cycle`, or `step` (legacy records default to `custom`)
+
+`rahbord_overlay` stores the explicit native enablement state. An explicit stop
+from the floating card disables this flag, so later progress updates cannot
+restart the service without a new user enable action.
+
+`rahbord_overlay_state` stores the last displayed title, step, progress and
+visual theme so Android can recreate the foreground overlay after process death.
+
+`rahbord_display` stores the user's immersive/fullscreen preference. On Android
+11 and later the system bars are controlled through `WindowInsetsController`;
+older supported Android versions use immersive system UI flags.
+
 ## Safety rules
 
 1. Never clear localStorage.
@@ -101,7 +120,7 @@ A release is blocked until:
 - Envelope: `format=daftarche-rahbord-backup`, `formatVersion=2`.
 - Sections: notebook, validated theme settings, floating-overlay flag, and Android reminder metadata when the native plugin is available.
 - Integrity: SHA-256 over canonical JSON with recursively sorted object keys; arrays retain their order.
-- Restore validates the complete notebook graph, theme values, reminder IDs/timestamps, and digest before replacing data.
+- Restore validates the complete notebook graph, theme values, reminder IDs/timestamps, recurrence/scope, and digest before replacing data.
 - A verified local snapshot of all affected web storage keys and existing reminder metadata is written before restore. Web keys are restored if any later step fails; the native reminder API uses a single preferences commit and attempts to restore prior alarms on scheduling failure.
 - Legacy flat JSON backups containing `strategies` and `runs` remain importable. Missing legacy `stepNotes`, `history`, and `notes` receive safe defaults; unknown fields are retained. Legacy restore does not overwrite theme or reminder settings.
 - Reminder restore is a replace operation only after explicit user confirmation. Expired reminders are retained as metadata but are not rescheduled.

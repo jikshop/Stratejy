@@ -19,15 +19,15 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -57,7 +57,7 @@ jobs:
           cp package-lock.json signing-output/package-lock.generated.json
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Build unsigned release APK
         run: |
@@ -96,12 +96,12 @@ jobs:
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
             --key-pass env:ANDROID_KEY_PASSWORD \
-            --out signing-output/daftarche-rahbord-v1.5.2.apk \
+            --out signing-output/daftarche-rahbord-v1.5.3.apk \
             "$ALIGNED"
 
-          "$BUILD_TOOLS/zipalign" -c -v 4 signing-output/daftarche-rahbord-v1.5.2.apk
+          "$BUILD_TOOLS/zipalign" -c -v 4 signing-output/daftarche-rahbord-v1.5.3.apk
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs \
-            signing-output/daftarche-rahbord-v1.5.2.apk \
+            signing-output/daftarche-rahbord-v1.5.3.apk \
             > signing-output/signature-report.txt
 
           ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest/ {gsub(":", "", $2); print tolower($2); exit}' signing-output/signature-report.txt)"
@@ -111,15 +111,15 @@ jobs:
             exit 31
           fi
 
-          "$BUILD_TOOLS/aapt" dump badging signing-output/daftarche-rahbord-v1.5.2.apk \
-            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='5' versionName='1.5.2'"
-          (cd signing-output && sha256sum daftarche-rahbord-v1.5.2.apk \
+          "$BUILD_TOOLS/aapt" dump badging signing-output/daftarche-rahbord-v1.5.3.apk \
+            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='6' versionName='1.5.3'"
+          (cd signing-output && sha256sum daftarche-rahbord-v1.5.3.apk \
             | tee SHA256SUMS.txt)
 
       - name: Upload verified signed APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: daftarche-rahbord-v1.5.2-signed
+          name: daftarche-rahbord-v1.5.3-signed
           path: signing-output/
           if-no-files-found: error
           retention-days: 30

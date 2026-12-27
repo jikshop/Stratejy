@@ -29,6 +29,11 @@ public class RahbordReminderReceiver extends BroadcastReceiver {
 
         String title = intent.getStringExtra("title");
         String body = intent.getStringExtra("body");
+        String repeat = intent.getStringExtra("repeat");
+        if (repeat == null) repeat = "none";
+        String scope = intent.getStringExtra("scope");
+        if (scope == null) scope = "custom";
+        long scheduledAt = intent.getLongExtra("at", System.currentTimeMillis());
 
         if (title == null || title.trim().isEmpty()) {
             title = "یادآوری دفترچه راهبرد";
@@ -44,15 +49,17 @@ public class RahbordReminderReceiver extends BroadcastReceiver {
                 );
 
         if (manager == null) {
+            if ("daily".equals(repeat) || "weekly".equals(repeat)) scheduleNext(context, id, title, body, repeat, scope, scheduledAt);
             return;
         }
 
-        // Android 13+: notification permission is required.
+        // Android 13+: notification permission is required. Keep recurring
+        // reminders alive even if the permission was revoked after scheduling.
         if (Build.VERSION.SDK_INT >= 33
                 && context.checkSelfPermission(
                         Manifest.permission.POST_NOTIFICATIONS
                 ) != PackageManager.PERMISSION_GRANTED) {
-            removeSavedReminder(context, id);
+            if ("daily".equals(repeat) || "weekly".equals(repeat)) scheduleNext(context, id, title, body, repeat, scope, scheduledAt);
             return;
         }
 
@@ -103,10 +110,51 @@ public class RahbordReminderReceiver extends BroadcastReceiver {
 
         try {
             manager.notify(id, builder.build());
+            if ("daily".equals(repeat) || "weekly".equals(repeat)) {
+                scheduleNext(context, id, title, body, repeat, scope, scheduledAt);
+            } else {
+                removeSavedReminder(context, id);
+            }
         } catch (SecurityException ignored) {
-            // Notification permission may have changed while processing.
-        } finally {
-            removeSavedReminder(context, id);
+            // Retain and advance recurring reminders if Android rejects delivery.
+            if ("daily".equals(repeat) || "weekly".equals(repeat)) scheduleNext(context, id, title, body, repeat, scope, scheduledAt);
+        }
+    }
+
+    private void scheduleNext(Context context, int id, String title, String body, String repeat, String scope, long scheduledAt) {
+        java.util.Calendar next = java.util.Calendar.getInstance();
+        next.setTimeInMillis(scheduledAt > 0 ? scheduledAt : System.currentTimeMillis());
+        next.add(java.util.Calendar.DATE, "daily".equals(repeat) ? 1 : 7);
+        while (next.getTimeInMillis() <= System.currentTimeMillis()) {
+            next.add(java.util.Calendar.DATE, "daily".equals(repeat) ? 1 : 7);
+        }
+        long nextAt = next.getTimeInMillis();
+        android.content.SharedPreferences prefs = context.getSharedPreferences(
+                "rahbord_reminders", Context.MODE_PRIVATE);
+        org.json.JSONObject saved = new org.json.JSONObject();
+        try {
+            saved.put("at", nextAt);
+            saved.put("title", title);
+            saved.put("body", body);
+            saved.put("repeat", repeat);
+            saved.put("scope", scope);
+            if (!prefs.edit().putString("r_" + id, saved.toString()).commit()) return;
+            Intent next = new Intent(context, RahbordReminderReceiver.class);
+            next.putExtra("id", id);
+            next.putExtra("title", title);
+            next.putExtra("body", body);
+            next.putExtra("repeat", repeat);
+            next.putExtra("scope", scope);
+            next.putExtra("at", nextAt);
+            android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(
+                    context, id, next,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+            android.app.AlarmManager alarms = (android.app.AlarmManager)
+                    context.getSystemService(Context.ALARM_SERVICE);
+            if (alarms != null) alarms.setAndAllowWhileIdle(
+                    android.app.AlarmManager.RTC_WAKEUP, nextAt, pending);
+        } catch (Exception error) {
+            android.util.Log.e("RahbordReminder", "Could not schedule recurring reminder", error);
         }
     }
 

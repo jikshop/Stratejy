@@ -46,8 +46,8 @@ grep -q "com.android.tools.build:gradle:8.7.2" android/build.gradle || { echo "E
 grep -q 'gradle-8.11.1-all.zip' android/gradle/wrapper/gradle-wrapper.properties || { echo "ERROR: Capacitor 7 Gradle wrapper version mismatch" >&2; exit 21; }
 grep -q "apply from: 'capacitor.build.gradle'" android/app/build.gradle || { echo "ERROR: Capacitor Gradle integration is not applied" >&2; exit 21; }
 grep -q 'ir.azmoonyar.daftarchestrategy' android/app/build.gradle || { echo "ERROR: application ID mismatch" >&2; exit 22; }
-grep -q 'versionCode 5' android/app/build.gradle || { echo "ERROR: versionCode mismatch" >&2; exit 22; }
-grep -q 'versionName "1.5.2"' android/app/build.gradle || { echo "ERROR: versionName mismatch" >&2; exit 22; }
+grep -q 'versionCode 6' android/app/build.gradle || { echo "ERROR: versionCode mismatch" >&2; exit 22; }
+grep -q 'versionName "1.5.3"' android/app/build.gradle || { echo "ERROR: versionName mismatch" >&2; exit 22; }
 grep -q 'androidScheme' capacitor.config.json || { echo "ERROR: HTTPS origin configuration missing" >&2; exit 22; }
 [[ -s "$APP/assets/public/index.html" ]] || { echo "ERROR: Capacitor web assets missing" >&2; exit 23; }
 [[ -s "$JAVA/RahbordNativePlugin.java" ]] || { echo "ERROR: native plugin missing" >&2; exit 23; }
@@ -55,5 +55,5 @@ grep -q 'androidScheme' capacitor.config.json || { echo "ERROR: HTTPS origin con
 chmod +x android/gradlew
 echo "ANDROID PREPARATION PASSED"
 echo "Application ID: ir.azmoonyar.daftarchestrategy"
-echo "Version: 1.5.2 (5)"
+echo "Version: 1.5.3 (6)"
 echo "Web origin: https://localhost"

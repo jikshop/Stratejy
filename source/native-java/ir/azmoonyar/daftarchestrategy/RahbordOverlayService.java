@@ -37,6 +37,10 @@ public class RahbordOverlayService extends Service {
     private String title = "چرخه فعال";
     private String step = "مرحله جاری";
     private int progress = 0;
+    private String accent = "teal";
+    private String themeLevel = "balanced";
+    private String themeMode = "system";
+    private String themeDensity = "comfortable";
 
     @Override
     public void onCreate() {
@@ -54,7 +58,25 @@ public class RahbordOverlayService extends Service {
                     ? intent.getStringExtra("step") : step;
             progress = Math.max(0,
                     Math.min(100, intent.getIntExtra("progress", progress)));
+            accent = intent.getStringExtra("accent") != null ? intent.getStringExtra("accent") : accent;
+            themeLevel = intent.getStringExtra("themeLevel") != null ? intent.getStringExtra("themeLevel") : themeLevel;
+            themeMode = intent.getStringExtra("themeMode") != null ? intent.getStringExtra("themeMode") : themeMode;
+            themeDensity = intent.getStringExtra("themeDensity") != null ? intent.getStringExtra("themeDensity") : themeDensity;
+        } else {
+            android.content.SharedPreferences saved = getSharedPreferences("rahbord_overlay_state", MODE_PRIVATE);
+            title = saved.getString("title", title);
+            step = saved.getString("step", step);
+            progress = Math.max(0, Math.min(100, saved.getInt("progress", progress)));
+            accent = saved.getString("accent", accent);
+            themeLevel = saved.getString("themeLevel", themeLevel);
+            themeMode = saved.getString("themeMode", themeMode);
+            themeDensity = saved.getString("themeDensity", themeDensity);
         }
+        getSharedPreferences("rahbord_overlay_state", MODE_PRIVATE).edit()
+                .putString("title", title).putString("step", step)
+                .putInt("progress", progress).putString("accent", accent)
+                .putString("themeLevel", themeLevel).putString("themeMode", themeMode)
+                .putString("themeDensity", themeDensity).apply();
 
         try {
             Notification notification = buildForeground();
@@ -69,19 +91,22 @@ public class RahbordOverlayService extends Service {
                 startForeground(NOTIFICATION_ID, notification);
             }
         } catch (Exception e) {
+            disablePersistentOverlay();
             stopSelf();
             return START_NOT_STICKY;
         }
 
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+            disablePersistentOverlay();
             stopSelf();
             return START_NOT_STICKY;
         }
 
+        if (bubble == null) {
+            showBubble();
+        }
         if (ACTION_UPDATE.equals(intent != null ? intent.getAction() : null)) {
             refreshOverlay();
-        } else if (bubble == null) {
-            showBubble();
         }
 
         return START_STICKY;
@@ -141,6 +166,21 @@ public class RahbordOverlayService extends Service {
                 .build();
     }
 
+    private int accentColor() {
+        switch (accent) {
+            case "blue": return 0xff2563eb;
+            case "violet": return 0xff7c3aed;
+            case "amber": return 0xffb7791f;
+            default: return 0xff087e83;
+        }
+    }
+
+    private int bubbleSize() {
+        if ("simple".equals(themeLevel)) return dp(48);
+        if ("pro".equals(themeLevel)) return dp(60);
+        return dp(54);
+    }
+
     private GradientDrawable shape(int color, int radius) {
         GradientDrawable drawable = new GradientDrawable();
         drawable.setColor(color);
@@ -186,13 +226,13 @@ public class RahbordOverlayService extends Service {
             return;
         }
 
-        TextView view = text("ر", 18, Color.WHITE);
-        view.setBackground(shape(0xff087e83, 60));
+        TextView view = text("ر\n" + progress + "٪", "simple".equals(themeLevel) ? 15 : 18, Color.WHITE);
+        view.setBackground(shape(accentColor(), 60));
 
         bubble = view;
         bubbleParams = layout(
-                dp(54),
-                dp(54),
+                bubbleSize(),
+                bubbleSize(),
                 Gravity.TOP | Gravity.START
         );
 
@@ -226,8 +266,12 @@ public class RahbordOverlayService extends Service {
                         }
 
                         if (moved) {
-                            bubbleParams.x = originalX + (int) dx;
-                            bubbleParams.y = originalY + (int) dy;
+                            android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+                            wm.getDefaultDisplay().getMetrics(metrics);
+                            int maxX = Math.max(0, metrics.widthPixels - bubbleSize());
+                            int maxY = Math.max(0, metrics.heightPixels - bubbleSize());
+                            bubbleParams.x = Math.max(0, Math.min(maxX, originalX + (int) dx));
+                            bubbleParams.y = Math.max(0, Math.min(maxY, originalY + (int) dy));
 
                             try {
                                 if (bubble != null) {
@@ -256,6 +300,7 @@ public class RahbordOverlayService extends Service {
         } catch (Exception e) {
             bubble = null;
             bubbleParams = null;
+            disablePersistentOverlay();
             stopSelf();
         }
     }
@@ -275,18 +320,19 @@ public class RahbordOverlayService extends Service {
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(12), dp(10), dp(12), dp(10));
-        box.setBackground(shape(0xff14243a, 18));
+        int pad = "compact".equals(themeDensity) ? 8 : 12;
+        box.setPadding(dp(pad), dp(pad - 2), dp(pad), dp(pad - 2));
+        box.setBackground(shape("light".equals(themeMode) ? 0xfff4f6fb : 0xff14243a, 18));
 
-        box.addView(text(title, 14, Color.WHITE));
-        box.addView(text("پیشرفت: " + progress + "٪", 12, 0xff75e1d2));
-        box.addView(text(step, 12, 0xffdce8f5));
+        box.addView(text(title, 14, "light".equals(themeMode) ? 0xff172033 : Color.WHITE));
+        box.addView(text("پیشرفت: " + progress + "٪", 12, "light".equals(themeMode) ? accentColor() : 0xff75e1d2));
+        box.addView(text(step, 12, "light".equals(themeMode) ? 0xff334155 : 0xffdce8f5));
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
 
         TextView open = text("بازکردن", 11, Color.WHITE);
-        open.setBackground(shape(0xff176c72, 12));
+        open.setBackground(shape(accentColor(), 12));
 
         TextView hide = text("مخفی", 11, Color.WHITE);
         hide.setBackground(shape(0xff344b65, 12));
@@ -308,18 +354,25 @@ public class RahbordOverlayService extends Service {
 
         open.setOnClickListener(v -> openApplication());
         hide.setOnClickListener(v -> removePanel());
-        close.setOnClickListener(v -> stopSelf());
+        close.setOnClickListener(v -> {
+            disablePersistentOverlay();
+            stopSelf();
+        });
 
+        android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+        wm.getDefaultDisplay().getMetrics(metrics);
+        int desiredWidth = "simple".equals(themeLevel) ? dp(240) : ("pro".equals(themeLevel) ? dp(300) : dp(270));
+        int panelWidth = Math.max(dp(190), Math.min(desiredWidth, metrics.widthPixels - dp(24)));
         WindowManager.LayoutParams params = layout(
-                dp(270),
+                panelWidth,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.START
         );
 
-        params.x = dp(12);
-        params.y = bubbleParams != null
-                ? bubbleParams.y + dp(62)
-                : dp(280);
+        int anchorX = bubbleParams != null ? bubbleParams.x : dp(12);
+        params.x = Math.max(dp(8), Math.min(anchorX, metrics.widthPixels - panelWidth - dp(8)));
+        int anchorY = bubbleParams != null ? bubbleParams.y + bubbleSize() + dp(8) : dp(280);
+        params.y = Math.max(dp(8), Math.min(anchorY, metrics.heightPixels - dp(180)));
 
         try {
             wm.addView(box, params);
@@ -351,6 +404,12 @@ public class RahbordOverlayService extends Service {
     private void refreshOverlay() {
         if (bubble != null) {
             ((TextView) bubble).setText("ر\n" + progress + "٪");
+            bubble.setBackground(shape(accentColor(), 60));
+            if (bubbleParams != null) {
+                bubbleParams.width = bubbleSize();
+                bubbleParams.height = bubbleSize();
+                try { wm.updateViewLayout(bubble, bubbleParams); } catch (Exception ignored) {}
+            }
         }
 
         if (panel != null) {
@@ -364,6 +423,11 @@ public class RahbordOverlayService extends Service {
         if (manager != null) {
             manager.notify(NOTIFICATION_ID, buildForeground());
         }
+    }
+
+    private void disablePersistentOverlay() {
+        getSharedPreferences("rahbord_overlay", MODE_PRIVATE)
+                .edit().putBoolean("enabled", false).apply();
     }
 
     private void removePanel() {

@@ -89,17 +89,34 @@ public class RahbordNativePlugin extends Plugin {
             call.reject("اجازه نمایش روی برنامه‌های دیگر فعال نیست.");
             return;
         }
+        getContext().getSharedPreferences("rahbord_overlay", Context.MODE_PRIVATE)
+                .edit().putBoolean("enabled", true).apply();
 
         Intent intent = createOverlayIntent(call, RahbordOverlayService.ACTION_SHOW);
-        startOverlayService(intent);
-        call.resolve();
+        try {
+            startOverlayService(intent);
+            call.resolve();
+        } catch (RuntimeException error) {
+            getContext().getSharedPreferences("rahbord_overlay", Context.MODE_PRIVATE)
+                    .edit().putBoolean("enabled", false).apply();
+            call.reject("راه‌اندازی سرویس پنجره شناور توسط Android رد شد.", error);
+        }
     }
 
     @PluginMethod
     public void updateOverlay(PluginCall call) {
+        if (!getContext().getSharedPreferences("rahbord_overlay", Context.MODE_PRIVATE)
+                .getBoolean("enabled", false)) {
+            call.resolve();
+            return;
+        }
         Intent intent = createOverlayIntent(call, RahbordOverlayService.ACTION_UPDATE);
-        startOverlayService(intent);
-        call.resolve();
+        try {
+            startOverlayService(intent);
+            call.resolve();
+        } catch (RuntimeException error) {
+            call.reject("به‌روزرسانی پنجره شناور ناموفق بود.", error);
+        }
     }
 
     private Intent createOverlayIntent(PluginCall call, String action) {
@@ -108,6 +125,10 @@ public class RahbordNativePlugin extends Plugin {
         intent.putExtra("title", call.getData().optString("title", "چرخه فعال"));
         intent.putExtra("step", call.getData().optString("step", "مرحله جاری"));
         intent.putExtra("progress", call.getData().optInt("progress", 0));
+        intent.putExtra("accent", call.getData().optString("accent", "teal"));
+        intent.putExtra("themeLevel", call.getData().optString("level", "balanced"));
+        intent.putExtra("themeMode", call.getData().optString("mode", "system"));
+        intent.putExtra("themeDensity", call.getData().optString("density", "comfortable"));
         return intent;
     }
 
@@ -121,6 +142,8 @@ public class RahbordNativePlugin extends Plugin {
 
     @PluginMethod
     public void stopOverlay(PluginCall call) {
+        getContext().getSharedPreferences("rahbord_overlay", Context.MODE_PRIVATE)
+                .edit().putBoolean("enabled", false).apply();
         getContext().stopService(
             new Intent(getContext(), RahbordOverlayService.class)
         );
@@ -132,33 +155,44 @@ public class RahbordNativePlugin extends Plugin {
     @PluginMethod
     public void setFullscreen(PluginCall call) {
         boolean enabled = call.getData().optBoolean("enabled", false);
-
         android.app.Activity activity = getActivity();
         if (activity == null) {
             call.reject("صفحه برنامه در دسترس نیست.");
             return;
         }
         activity.runOnUiThread(() -> {
-            android.view.View decor =
-                activity.getWindow().getDecorView();
-
-            if (enabled) {
-                int flags =
-                    android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                    | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
-                    | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
-
-                decor.setSystemUiVisibility(flags);
+            if (activity instanceof MainActivity) {
+                ((MainActivity) activity).setImmersiveMode(enabled);
+                return;
+            }
+            android.view.Window window = activity.getWindow();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                android.view.WindowInsetsController controller = window.getInsetsController();
+                if (controller == null) return;
+                int bars = android.view.WindowInsets.Type.statusBars()
+                        | android.view.WindowInsets.Type.navigationBars();
+                if (enabled) {
+                    controller.setSystemBarsBehavior(
+                            android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    controller.hide(bars);
+                } else {
+                    controller.show(bars);
+                }
             } else {
-                decor.setSystemUiVisibility(
-                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                );
+                android.view.View decor = window.getDecorView();
+                if (enabled) {
+                    decor.setSystemUiVisibility(
+                            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                } else {
+                    decor.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                }
             }
         });
-
         call.resolve();
     }
 
@@ -187,15 +221,21 @@ public class RahbordNativePlugin extends Plugin {
                 "title", "یادآوری دفترچه راهبرد");
         String body = call.getData().optString(
                 "body", "زمان پیگیری چرخه فرا رسیده است.");
+        String repeat = call.getData().optString("repeat", "none");
+        String scope = call.getData().optString("scope", "custom");
+        if (!"custom".equals(scope) && !"cycle".equals(scope) && !"step".equals(scope)) { call.reject("دامنه یادآوری معتبر نیست."); return; }
+        if (!"none".equals(repeat) && !"daily".equals(repeat) && !"weekly".equals(repeat)) {
+            call.reject("الگوی تکرار یادآوری معتبر نیست.");
+            return;
+        }
 
         Intent intent = new Intent(context, RahbordReminderReceiver.class);
         intent.putExtra("title", title);
         intent.putExtra("body", body);
         intent.putExtra("id", id);
-
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                context, id, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        intent.putExtra("repeat", repeat);
+        intent.putExtra("scope", scope);
+        intent.putExtra("at", at);
 
         String key = "r_" + id;
         android.content.SharedPreferences preferences = context.getSharedPreferences(
@@ -212,6 +252,8 @@ public class RahbordNativePlugin extends Plugin {
             saved.put("at", at);
             saved.put("title", title);
             saved.put("body", body);
+            saved.put("repeat", repeat);
+            saved.put("scope", scope);
 
             boolean stored = preferences.edit()
                     .putString(key, saved.toString())
@@ -226,14 +268,24 @@ public class RahbordNativePlugin extends Plugin {
         }
 
         try {
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                    context, id, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP, at, pendingIntent);
         } catch (RuntimeException e) {
             android.content.SharedPreferences.Editor rollback = preferences.edit();
             if (previous == null) rollback.remove(key);
             else rollback.putString(key, previous);
-            rollback.commit();
-            call.reject("ثبت زمان‌بندی یادآوری توسط Android ناموفق بود.", e);
+            boolean restored = rollback.commit();
+            try {
+                if (previous != null) scheduleRestoredReminder(context, alarmManager, id,
+                        new org.json.JSONObject(previous));
+                else cancelRestoredReminder(context, alarmManager, id);
+            } catch (Exception rollbackError) {
+                e.addSuppressed(rollbackError);
+            }
+            call.reject(restored ? "ثبت زمان‌بندی یادآوری توسط Android ناموفق بود؛ یادآوری قبلی بازیابی شد." : "ثبت زمان‌بندی و بازگردانی داده قبلی کامل نشد.", e);
             return;
         }
 
@@ -243,10 +295,41 @@ public class RahbordNativePlugin extends Plugin {
         call.resolve(result);
     }
 
+    @PluginMethod
+    public void cancelReminder(PluginCall call) {
+        int id = call.getInt("id", -1);
+        if (id < 0) {
+            call.reject("شناسه یادآوری معتبر نیست.");
+            return;
+        }
+        Context context = getContext();
+        Intent intent = new Intent(context, RahbordReminderReceiver.class);
+        PendingIntent pending = PendingIntent.getBroadcast(context, id, intent,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (pending != null) {
+            if (manager != null) manager.cancel(pending);
+            pending.cancel();
+        }
+        boolean removed = context.getSharedPreferences("rahbord_reminders", Context.MODE_PRIVATE)
+                .edit().remove("r_" + id).commit();
+        if (!removed) {
+            RahbordBootReceiver.restorePendingReminders(context, false);
+            call.reject("حذف پایدار یادآوری ناموفق بود؛ برای بازگردانی زمان‌بندی قبلی تلاش شد.");
+            return;
+        }
+        JSObject result = new JSObject();
+        result.put("cancelled", true);
+        call.resolve(result);
+    }
+
     // ---------- Notification permission ----------
 
     @PluginMethod
     public void listReminders(PluginCall call) {
+        // Rebuild missing future alarms when the user opens the reminder list,
+        // including after force-stop or an OEM process cleanup.
+        RahbordBootReceiver.restorePendingReminders(getContext(), false);
         JSArray reminders = new JSArray();
         java.util.Map<String, ?> all = getContext().getSharedPreferences(
                 "rahbord_reminders", Context.MODE_PRIVATE).getAll();
@@ -265,6 +348,8 @@ public class RahbordNativePlugin extends Plugin {
                 item.put("at", saved.optLong("at", 0L));
                 item.put("title", saved.optString("title", "یادآوری دفترچه راهبرد"));
                 item.put("body", saved.optString("body", "زمان پیگیری چرخه فرا رسیده است."));
+                item.put("repeat", saved.optString("repeat", "none"));
+                item.put("scope", saved.optString("scope", "custom"));
                 reminders.put(item);
             } catch (Exception error) {
                 call.reject("یکی از یادآورهای ذخیره‌شده قابل خواندن نیست؛ برای جلوگیری از حذف داده، پشتیبان‌گیری متوقف شد.", error);
@@ -300,6 +385,12 @@ public class RahbordNativePlugin extends Plugin {
                 saved.put("at", at);
                 saved.put("title", item.getString("title"));
                 saved.put("body", item.getString("body"));
+                String repeat = item.optString("repeat", "none");
+                if (!"none".equals(repeat) && !"daily".equals(repeat) && !"weekly".equals(repeat)) throw new IllegalArgumentException("الگوی تکرار نامعتبر است.");
+                saved.put("repeat", repeat);
+                String scope = item.optString("scope", "custom");
+                if (!"custom".equals(scope) && !"cycle".equals(scope) && !"step".equals(scope)) throw new IllegalArgumentException("دامنه یادآوری نامعتبر است.");
+                saved.put("scope", scope);
                 replacement.put(id, saved.toString());
             }
         } catch (Exception invalid) {
@@ -361,6 +452,9 @@ public class RahbordNativePlugin extends Plugin {
         intent.putExtra("title", saved.optString("title", "یادآوری دفترچه راهبرد"));
         intent.putExtra("body", saved.optString("body", "زمان پیگیری چرخه فرا رسیده است."));
         intent.putExtra("id", id);
+        intent.putExtra("repeat", saved.optString("repeat", "none"));
+        intent.putExtra("scope", saved.optString("scope", "custom"));
+        intent.putExtra("at", saved.optLong("at", 0L));
         PendingIntent pending = PendingIntent.getBroadcast(context, id, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long at = saved.optLong("at", 0L);

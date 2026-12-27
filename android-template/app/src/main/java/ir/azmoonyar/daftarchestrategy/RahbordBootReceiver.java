@@ -70,6 +70,9 @@ public class RahbordBootReceiver extends BroadcastReceiver {
                         "title", "یادآوری دفترچه راهبرد"));
                 reminderIntent.putExtra("body", data.optString(
                         "body", "زمان پیگیری چرخه فرا رسیده است."));
+                reminderIntent.putExtra("repeat", data.optString("repeat", "none"));
+                reminderIntent.putExtra("scope", data.optString("scope", "custom"));
+                reminderIntent.putExtra("at", at);
 
                 PendingIntent pendingIntent = PendingIntent.getBroadcast(
                         context, id, reminderIntent,
