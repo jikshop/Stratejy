@@ -1,13 +1,38 @@
 [
   {
+    "path": ".github/workflows/android-signed-release.yml",
+    "size": 4736,
+    "sha256": "52c0547fc06a5c839787a9f4610c0544f0d20ef26d609058d4a9c5853c635374"
+  },
+  {
+    "path": "README.md",
+    "size": 6748,
+    "sha256": "386efa78ac8b23103e149c111555519921dd2b52f2d8791d18425e2b3d5498ba"
+  },
+  {
     "path": "android-template/app/build.gradle",
     "size": 1364,
-    "sha256": "23a14e74e84aebb0e0f56f20ff50ba328ecb01bd662add91f7b713d0e3395c7d"
+    "sha256": "92254aa6f804e868ca26de73c3eac5e60c23247aee78a4f22d4e46ce2cd49a62"
   },
   {
     "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 23440,
-    "sha256": "7c916012b4214b91b8e7349c4de94b84f6fcfeeabeaa0c508cf0d9fd9cab0290"
+    "size": 29442,
+    "sha256": "390f4fd0bbb963842f419160a0891a014d95effb2cffac1dfdeb21192f1854b7"
+  },
+  {
+    "path": "docs/RELEASE_CHECKLIST.md",
+    "size": 1658,
+    "sha256": "4d96b75ede3a6941fc686749545abdef3c56012bd7208a25d7b472975226f839"
+  },
+  {
+    "path": "docs/REVIEW_NOTES_1.5.4.md",
+    "size": 1039,
+    "sha256": "3c6dd0c3f197949c5275c29b2b1f2ad7f13644f8c59685c79c885b031c1a7c61"
+  },
+  {
+    "path": "package.json",
+    "size": 1130,
+    "sha256": "df360f8569a91059d749a7d55db9373907b5885bcc012df047a7c229b36e8261"
   },
   {
     "path": "reference/README.md",
@@ -230,6 +255,31 @@
     "sha256": "aa222866f4820ff03999d5296b55c94dff65db3c712ecc77de24e5854b767e3d"
   },
   {
+    "path": "scripts/check-project.sh",
+    "size": 2459,
+    "sha256": "2273a4c44f1005b7920343fb33860c4293d79f4d2dc81b993e10813c3e8abdc2"
+  },
+  {
+    "path": "scripts/prepare-android.sh",
+    "size": 3471,
+    "sha256": "b19d99bd35b49f06256cf6adedc4f4b38389a55ff85d92a6a9820af5b5a2dd0f"
+  },
+  {
+    "path": "scripts/push-cleanroom-branch.sh",
+    "size": 5574,
+    "sha256": "a76758a8d47049e0d2694bcec93f808158273441022ad62cefd468dec5cf6697"
+  },
+  {
+    "path": "scripts/update-cleanroom-branch.sh",
+    "size": 7218,
+    "sha256": "2c4d9f85d5c2d3b10d63bd0a409fb84c9105fdcc6379732922a29cf1f6504c60"
+  },
+  {
+    "path": "source/native-java/RahbordNativePlugin.java",
+    "size": 27845,
+    "sha256": "98e661b0e7da2025f16103a43a9afc12023172da16b0f7835fd45af0b1b18fd4"
+  },
+  {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/MainActivity.java",
     "size": 2365,
     "sha256": "a3db1be44454c6de800c842717d466f8c996e94ffff31615f99f18f53e8b2df0"
@@ -246,8 +296,8 @@
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 23440,
-    "sha256": "7c916012b4214b91b8e7349c4de94b84f6fcfeeabeaa0c508cf0d9fd9cab0290"
+    "size": 29442,
+    "sha256": "390f4fd0bbb963842f419160a0891a014d95effb2cffac1dfdeb21192f1854b7"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordOverlayService.java",
@@ -286,8 +336,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 93814,
-    "sha256": "fc14245e1ab984e071c33b90c75c3853079a4d8d77dc26cadbd0ceb7eaed9813"
+    "size": 94380,
+    "sha256": "008f228cdacb87c9ab82d1827ba7f66a0ab74262df75b2a961a40b7b99a964d3"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -305,9 +355,19 @@
     "sha256": "9fc9b664398fb336c497021537127dd3a51f176747d7cfb8a8e839574d8908de"
   },
   {
+    "path": "tests/backup-export.test.js",
+    "size": 3647,
+    "sha256": "c5675ae4576d06af14074aa934e655e70d45b8a5baf0f22d45df3e1a29ab2580"
+  },
+  {
     "path": "tests/backup-format.test.js",
     "size": 4684,
     "sha256": "aebdcf87846a3004d917440d2490e10362081561f01f6d9535cd26ba21d22fe2"
+  },
+  {
+    "path": "tests/native-safety.test.js",
+    "size": 15651,
+    "sha256": "8ec76ae4e38843218d403748e34bb4b2dd15313e7db033164b179d776a4d393e"
   },
   {
     "path": "tests/persistence-gateway.test.js",
@@ -326,8 +386,8 @@
   },
   {
     "path": "web/index.html",
-    "size": 93814,
-    "sha256": "fc14245e1ab984e071c33b90c75c3853079a4d8d77dc26cadbd0ceb7eaed9813"
+    "size": 94380,
+    "sha256": "008f228cdacb87c9ab82d1827ba7f66a0ab74262df75b2a961a40b7b99a964d3"
   },
   {
     "path": "web/sw.js",

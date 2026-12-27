@@ -150,7 +150,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <button data-view="ai"><span class="ico">✦</span> AI</button>
   <button data-view="settings"><span class="ico">⚙</span> تنظیمات</button>
  </nav>
- <div class="sidebar-foot">نسخه ۱.۵.۱ · ذخیره‌سازی محلی در همین مرورگر<br>اطلاعات شما به سرور ارسال نمی‌شود.</div>
+ <div class="sidebar-foot">نسخه ۱.۵.۴ · ذخیره‌سازی محلی در همین مرورگر<br>اطلاعات شما به سرور ارسال نمی‌شود.</div>
 </aside>
 <main>
  <header class="topbar"><div><div class="eyebrow">THINK · PLAN · EXECUTE · LEARN</div><h1 id="pageTitle">فضای مدیریت راهبردها</h1></div><div class="top-actions"><button class="btn subtle" onclick="importButton()">⇧ بازیابی</button><button class="btn subtle" onclick="exportData()">⇩ پشتیبان‌گیری</button><button class="btn subtle" onclick="showView('settings')">⚙ تنظیمات</button><button class="btn primary" onclick="newStrategy()">＋ راهبرد جدید</button></div></header>
@@ -219,7 +219,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    <iframe id="aiPromptFrame" title="سازنده پرامپت AI" loading="lazy" style="display:block;width:100%;height:1250px;border:0;background:#f4f6fb"></iframe>
   </div>
  </section>
- <footer>دفترچه راهبرد · نسخه ۱.۵.۱ · داده‌ها در حافظه مرورگر شما نگهداری می‌شوند.</footer>
+ <footer>دفترچه راهبرد · نسخه ۱.۵.۴ · داده‌ها در حافظه مرورگر شما نگهداری می‌شوند.</footer>
 </main>
 </div>
 <div id="modalRoot"></div>
@@ -415,10 +415,19 @@ async function exportData(){
   validateNotebook(data);const theme=readTheme();validateTheme(theme);
   const native=nativeBridge();let reminders=[];let remindersIncluded=false;
   if(native&&typeof native.listReminders==='function'){const result=await native.listReminders();reminders=Array.isArray(result?.reminders)?result.reminders:[];validateReminders(reminders);remindersIncluded=true}
-  const payload={format:'daftarche-rahbord-backup',formatVersion:2,createdAt:new Date().toISOString(),app:{packageId:'ir.azmoonyar.daftarchestrategy',version:'1.5.3'},sections:{notebook:data,theme,overlayEnabled:readStoredValue('rahbord_overlay_enabled')==='1',reminders,remindersIncluded}};
+  const payload={format:'daftarche-rahbord-backup',formatVersion:2,createdAt:new Date().toISOString(),app:{packageId:'ir.azmoonyar.daftarchestrategy',version:'1.5.4'},sections:{notebook:data,theme,overlayEnabled:readStoredValue('rahbord_overlay_enabled')==='1',reminders,remindersIncluded}};
   payload.integrity={algorithm:'SHA-256',digest:await backupDigest(payload)};
-  downloadBackupText(JSON.stringify(payload,null,2),'rahbord-notebook-backup-v2.json');backupExported=true;
-  toast('فایل پشتیبان نسخه ۲ تولید شد؛ آن را در محل امن ذخیره کنید.');
+  const backupText=JSON.stringify(payload,null,2);
+  if(native&&typeof native.saveBackup==='function'){
+   const saved=await native.saveBackup({filename:'rahbord-notebook-backup-v2.json',content:backupText});
+   if(!saved?.saved||!saved?.verified)throw new Error('Android ذخیره و راستی‌آزمایی فایل را تأیید نکرد؛ پشتیبان قابل اتکا تولید نشد.');
+   backupExported=true;
+   toast('فایل پشتیبان ذخیره و با SHA-256 راستی‌آزمایی شد.');
+  }else{
+   downloadBackupText(backupText,'rahbord-notebook-backup-v2.json');
+   backupExported=true;
+   toast('درخواست دانلود فایل پشتیبان صادر شد؛ ذخیره شدن فایل را در پوشه دانلود بررسی کنید.');
+  }
  }catch(err){console.error('Backup export failed:',err);toast('تهیه پشتیبان ناموفق بود: '+(err.message||''))}
 }
 async function importData(e){

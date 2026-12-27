@@ -48,6 +48,10 @@ jobs:
       - name: Run source audit and prepare native project
         run: npm run build:all
 
+      - name: Read application version
+        id: app-version
+        run: node -e "console.log('version='+require('./package.json').version)" >> "$GITHUB_OUTPUT"
+
       - name: Record build provenance
         run: |
           mkdir -p signing-output
@@ -66,6 +70,7 @@ jobs:
 
       - name: Sign and verify APK with previous release identity
         env:
+          APP_VERSION: ${{ steps.app-version.outputs.version }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -96,12 +101,12 @@ jobs:
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
             --key-pass env:ANDROID_KEY_PASSWORD \
-            --out signing-output/daftarche-rahbord-v1.5.3.apk \
+            --out signing-output/daftarche-rahbord-v${APP_VERSION}.apk \
             "$ALIGNED"
 
-          "$BUILD_TOOLS/zipalign" -c -v 4 signing-output/daftarche-rahbord-v1.5.3.apk
+          "$BUILD_TOOLS/zipalign" -c -v 4 signing-output/daftarche-rahbord-v${APP_VERSION}.apk
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs \
-            signing-output/daftarche-rahbord-v1.5.3.apk \
+            signing-output/daftarche-rahbord-v${APP_VERSION}.apk \
             > signing-output/signature-report.txt
 
           ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest/ {gsub(":", "", $2); print tolower($2); exit}' signing-output/signature-report.txt)"
@@ -111,15 +116,15 @@ jobs:
             exit 31
           fi
 
-          "$BUILD_TOOLS/aapt" dump badging signing-output/daftarche-rahbord-v1.5.3.apk \
-            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='6' versionName='1.5.3'"
-          (cd signing-output && sha256sum daftarche-rahbord-v1.5.3.apk \
+          "$BUILD_TOOLS/aapt" dump badging "signing-output/daftarche-rahbord-v${APP_VERSION}.apk" \
+            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='7' versionName='${APP_VERSION}'"
+          (cd signing-output && sha256sum "daftarche-rahbord-v${APP_VERSION}.apk" \
             | tee SHA256SUMS.txt)
 
       - name: Upload verified signed APK
         uses: actions/upload-artifact@v6
         with:
-          name: daftarche-rahbord-v1.5.3-signed
+          name: daftarche-rahbord-v${{ steps.app-version.outputs.version }}-signed
           path: signing-output/
           if-no-files-found: error
           retention-days: 30

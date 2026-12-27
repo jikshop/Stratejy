@@ -4,7 +4,7 @@
 
 ## مشخصات انتشار
 - Application ID: `ir.azmoonyar.daftarchestrategy`
-- Version name/code: `1.5.3` / `6`
+- Version name/code: `1.5.4` / `7`
 - Android min SDK: 23
 - Target/compile SDK: 35
 - Web origin: `https://localhost`
@@ -66,3 +66,7 @@ Fingerprint مورد انتظار:
 
 
 **قفل وابستگی‌ها در اولین اجرا:** چون محیط آماده‌سازی آفلاین به npm registry دسترسی نداشت، lockfile ساختگی در سورس قرار نگرفته است. اسکریپت Termux پس از بیلد bootstrap، `package-lock.json` واقعی تولیدشده در CI را به شاخه مستقل commit می‌کند و یک بیلد دوم با `npm ci` اجرا می‌کند. فقط APK بیلد دوم به‌عنوان خروجی نهایی دانلود می‌شود.
+
+## Backup export in 1.5.4
+
+Android backup export uses the system document picker and verifies the saved file by reading it back and checking SHA-256. This device behavior must be confirmed after installation.

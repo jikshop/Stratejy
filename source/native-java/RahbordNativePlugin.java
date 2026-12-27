@@ -33,6 +33,124 @@ import com.getcapacitor.annotation.PermissionCallback;
     }
 )
 public class RahbordNativePlugin extends Plugin {
+    private static final java.util.concurrent.ExecutorService BACKUP_IO =
+            java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
+                Thread thread = new Thread(task, "rahbord-backup-io");
+                thread.setDaemon(true);
+                return thread;
+            });
+
+
+    // ---------- Verified backup export through Android Storage Access Framework ----------
+
+    @PluginMethod
+    public void saveBackup(PluginCall call) {
+        String content = call.getString("content");
+        String requestedName = call.getString("filename", "rahbord-notebook-backup.json");
+        if (content == null || content.isEmpty()) {
+            call.reject("محتوای فایل پشتیبان خالی است؛ فایلی ذخیره نشد.");
+            return;
+        }
+        if (content.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 25 * 1024 * 1024) {
+            call.reject("حجم فایل پشتیبان از حد مجاز ۲۵ مگابایت بیشتر است.");
+            return;
+        }
+        String safeName = requestedName == null ? "rahbord-notebook-backup.json"
+                : requestedName.replaceAll("[\\\\/:*?\"<>|]", "_");
+        if (!safeName.toLowerCase(java.util.Locale.ROOT).endsWith(".json")) {
+            safeName += ".json";
+        }
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/json");
+        intent.putExtra(Intent.EXTRA_TITLE, safeName);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try {
+            startActivityForResult(call, intent, "backupDocumentResult");
+        } catch (Exception error) {
+            call.reject("باز کردن پنجره انتخاب محل ذخیره پشتیبان ناموفق بود.", error);
+        }
+    }
+
+    @ActivityCallback
+    private void backupDocumentResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result == null || result.getResultCode() != android.app.Activity.RESULT_OK
+                || result.getData() == null || result.getData().getData() == null) {
+            call.reject("ذخیره فایل پشتیبان لغو شد؛ هیچ موفقیتی ثبت نشد.");
+            return;
+        }
+        Uri destination = result.getData().getData();
+        String content = call.getString("content");
+        if (content == null || content.isEmpty()) {
+            call.reject("محتوای پشتیبان پس از انتخاب مقصد در دسترس نیست.");
+            return;
+        }
+        Context appContext = getContext().getApplicationContext();
+        try {
+            BACKUP_IO.execute(() -> writeAndVerifyBackup(call, appContext, destination, content));
+        } catch (RuntimeException rejected) {
+            call.reject("صف ذخیره‌سازی پشتیبان در دسترس نیست؛ فایل ذخیره نشد.", rejected);
+        }
+    }
+
+    private void writeAndVerifyBackup(
+            PluginCall call, Context context, Uri destination, String content) {
+        byte[] expected = content.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            java.io.OutputStream output = context.getContentResolver()
+                    .openOutputStream(destination, "w");
+            if (output == null) throw new java.io.IOException("مقصد نوشتن را نپذیرفت.");
+            try (java.io.OutputStream stream = output) {
+                stream.write(expected);
+                stream.flush();
+            }
+
+            byte[] actual;
+            try (java.io.InputStream input = context.getContentResolver()
+                    .openInputStream(destination);
+                 java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream()) {
+                if (input == null) throw new java.io.IOException("خواندن مجدد فایل ذخیره‌شده ممکن نیست.");
+                byte[] chunk = new byte[8192];
+                int count;
+                while ((count = input.read(chunk)) != -1) {
+                    buffer.write(chunk, 0, count);
+                    if (buffer.size() > 25 * 1024 * 1024) {
+                        throw new java.io.IOException("فایل ذخیره‌شده از حد مجاز بیشتر است.");
+                    }
+                }
+                actual = buffer.toByteArray();
+            }
+            String expectedHash = backupSha256(expected);
+            String actualHash = backupSha256(actual);
+            if (actual.length != expected.length || !expectedHash.equals(actualHash)) {
+                throw new java.io.IOException("محتوای فایل پس از ذخیره با داده اصلی یکسان نیست.");
+            }
+            JSObject response = new JSObject();
+            response.put("saved", true);
+            response.put("verified", true);
+            response.put("bytes", actual.length);
+            response.put("sha256", actualHash);
+            call.resolve(response);
+        } catch (Exception error) {
+            try {
+                android.provider.DocumentsContract.deleteDocument(
+                        context.getContentResolver(), destination);
+            } catch (Exception cleanupError) {
+                error.addSuppressed(cleanupError);
+            }
+            call.reject("ذخیره یا راستی‌آزمایی فایل پشتیبان ناموفق بود؛ موفقیت ثبت نشد.", error);
+        }
+    }
+
+    private String backupSha256(byte[] bytes) throws java.security.NoSuchAlgorithmException {
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+        StringBuilder hex = new StringBuilder(digest.length * 2);
+        for (byte value : digest) hex.append(String.format(java.util.Locale.ROOT, "%02x", value & 0xff));
+        return hex.toString();
+    }
+
 
     // ---------- Overlay permission ----------
 

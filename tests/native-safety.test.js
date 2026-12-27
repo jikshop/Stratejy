@@ -34,6 +34,14 @@ assert.ok(plugin.includes('.commit()'), 'reminder metadata must be persisted syn
 assert.ok(plugin.includes('catch (RuntimeException e)'), 'alarm registration failures must be reported and rolled back');
 assert.ok(plugin.includes('RahbordBootReceiver.restorePendingReminders(getContext(), false)'));
 assert.ok(plugin.includes('public void listReminders(PluginCall call)'), 'Android backup must export stored reminder metadata');
+assert.ok(plugin.includes('public void saveBackup(PluginCall call)'), 'Android backup export must use a native document picker');
+assert.ok(plugin.includes('Intent.ACTION_CREATE_DOCUMENT'), 'backup must be written through Android Storage Access Framework');
+assert.ok(plugin.includes('backupDocumentResult') && plugin.includes('backupSha256'), 'native backup save must read back and verify exact bytes');
+assert.ok(plugin.includes('BACKUP_IO.execute') && plugin.includes('rahbord-backup-io'), 'backup file I/O must run off the Android UI thread');
+assert.ok(plugin.includes('DocumentsContract.deleteDocument'), 'failed or unverifiable partial backup files should be removed when provider permits');
+
+assert.ok(plugin.includes('call.reject("ذخیره یا راستی‌آزمایی فایل پشتیبان ناموفق بود؛ موفقیت ثبت نشد."'), 'failed file writes must never be reported as successful');
+
 assert.ok(plugin.includes('public void cancelReminder(PluginCall call)'), 'native reminder cancellation must exist');
 assert.ok(plugin.includes('RahbordBootReceiver.restorePendingReminders(getContext(), false)'), 'future reminders must be repaired when the list is opened');
 assert.ok(plugin.includes('getData().optString("repeat", "none")'), 'daily/weekly recurrence must be validated');
@@ -42,6 +50,7 @@ assert.ok(plugin.includes('public void restoreReminders(PluginCall call)'), 'And
 assert.ok(plugin.includes('boolean restored = rollback.commit()'), 'reminder restore must attempt transactional rollback on alarm failure');
 assert.ok(receiver.includes('manager.notify(id, builder.build());'));
 const web = fs.readFileSync('web/index.html', 'utf8');
+assert.ok(web.includes("typeof native.saveBackup==='function'") && web.includes('!saved?.verified'), 'Android backup success must wait for native write verification');
 assert.ok(web.includes('id="reminderRepeat"') && web.includes('value="daily"') && web.includes('value="weekly"'));
 assert.ok(web.includes('function loadReminderList()') && web.includes('function editReminder(id)') && web.includes('function deleteReminder(id)'));
 assert.ok(web.includes('id="reminderScope"') && web.includes('value="cycle"') && web.includes('value="step"'));
@@ -101,7 +110,8 @@ assert.ok(buildScript.includes('npm ci --no-audit --no-fund'));
 assert.ok(buildScript.includes('npm install --no-audit --no-fund --package-lock=true'));
 assert.ok(buildScript.includes('package-lock.json'));
 assert.ok(workflow.includes('package-lock.generated.json'));
-assert.ok(workflow.includes('sha256sum daftarche-rahbord-v1.5.3.apk'));
+assert.ok(workflow.includes('sha256sum "daftarche-rahbord-v${APP_VERSION}.apk"'));
+assert.ok(workflow.includes("versionCode='7'") && workflow.includes("versionName='${APP_VERSION}'"));
 assert.ok(pushScript.includes('sha256sum -c SHA256SUMS.txt'));
 assert.ok(pushScript.includes('Certificate SHA-256: $ACTUAL_CERT'));
 assert.ok(pushScript.includes('a2f9a64d3e8ce22d169cfff3db3073ac24938033cadf6873813caf6e0716e43d'));

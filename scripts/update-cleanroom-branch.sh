@@ -6,7 +6,7 @@ set -Eeuo pipefail
 REPO='jikshop/Stratejy'
 BRANCH='cleanroom-release'
 WORKFLOW='android-signed-release.yml'
-ARTIFACT='daftarche-rahbord-v1.5.3-signed'
+ARTIFACT=''
 ARCHIVE_INPUT="${1:-}"
 
 if [[ -z "$ARCHIVE_INPUT" || ! -f "$ARCHIVE_INPUT" ]]; then
@@ -48,6 +48,12 @@ PREVIOUS_RUN_ID="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$
 # The archive is a source snapshot only; this script owns the destination .git.
 tar --exclude='./.git' --exclude='.git' --exclude='*/.git' \
   -xzf "$ARCHIVE" --strip-components=1 -C .
+VERSION="$(node -p "require('./package.json').version")"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+  echo 'ERROR: package.json version is not a stable semantic version.' >&2
+  exit 23
+}
+ARTIFACT="daftarche-rahbord-v${VERSION}-signed"
 # Keep lockfile root metadata aligned with package.json without changing the
 # resolved dependency graph. This allows npm ci to validate the existing lock.
 if [[ -s package-lock.json ]]; then
@@ -76,7 +82,7 @@ GH_LOGIN="$(gh api user --jq '.login')"
 GH_ID="$(gh api user --jq '.id')"
 git config user.name "$GH_LOGIN"
 git config user.email "${GH_ID}+${GH_LOGIN}@users.noreply.github.com"
-git commit -m 'Complete reminders and floating companion'
+git commit -m "Repair verified Android backup export (${VERSION})"
 git push origin "$BRANCH"
 
 wait_for_latest_run() {
@@ -142,7 +148,7 @@ DOWNLOAD_ROOT='/storage/emulated/0/Download'
   echo "ERROR: Android Downloads directory is not writable: $DOWNLOAD_ROOT" >&2
   exit 40
 }
-DOWNLOAD_DIR="$DOWNLOAD_ROOT/daftarche_rahbord_v1.5.3_signed_run_${FINAL_RUN_ID}"
+DOWNLOAD_DIR="$DOWNLOAD_ROOT/daftarche_rahbord_v${VERSION}_signed_run_${FINAL_RUN_ID}"
 mkdir "$DOWNLOAD_DIR"
 gh run download "$FINAL_RUN_ID" --repo "$REPO" \
   --name "$ARTIFACT" --dir "$DOWNLOAD_DIR"
