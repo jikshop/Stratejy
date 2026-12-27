@@ -1,8 +1,8 @@
-# دفترچه استراتژی — ساخت APK امضاشده با Termux و GitHub Actions
+# دفترچه راهبرد — ساخت APK امضاشده با Termux و GitHub Actions
 
-نسخه پایه برنامه: **1.3.0**  
+نسخه پایه برنامه: **1.4.0**  
 شناسه ثابت اندروید: `ir.azmoonyar.daftarchestrategy`  
-نام برنامه: `دفترچه استراتژی`
+نام برنامه: `دفترچه راهبرد`
 
 این مخزن سورس برنامه و فایل‌های لازم برای ساخت APK را نگه می‌دارد. ساخت Release روی GitHub Actions انجام می‌شود؛ Termux برای استخراج، Git، ساخت کلید امضا و push استفاده می‌شود. نصب Android SDK روی گوشی لازم نیست.
 
@@ -85,7 +85,7 @@ git init
 git branch -M main
 git add .
 git status
-git commit -m "Prepare Android APK release v1.3.0"
+git commit -m "Prepare Android APK release v1.4.0"
 gh repo create daftarche-strategy --public --source=. --remote=origin --push
 ```
 
@@ -143,8 +143,8 @@ base64 ~/private-signing/daftarche-release.jks | tr -d '\n'
 
 ```bash
 cd ~/projects/daftarche_strategy_android
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 این push، workflow را اجرا می‌کند. در GitHub به تب `Actions` بروید و اجرای `Android Signed Release APK` را باز کنید.
@@ -159,7 +159,7 @@ Workflow این کارها را انجام می‌دهد:
 6. بررسی امضای APK با `apksigner`.
 7. بارگذاری APK در GitHub Actions و پیوست آن به Release.
 
-پس از موفقیت، به `Releases` بروید و فایل `daftarche-strategy-v1.3.0.apk` را دریافت کنید.
+پس از موفقیت، به `Releases` بروید و فایل `daftarche-strategy-v1.4.0.apk` را دریافت کنید.
 
 ## مرحله ۸ — نصب و آزمون روی گوشی
 
@@ -191,3 +191,11 @@ Workflow این کارها را انجام می‌دهد:
 - GitHub Actions secrets: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
 - امضای APK: https://github.com/r0adkll/sign-android-release
 - Termux: https://termux.dev/
+
+
+## به‌روزرسانی نسخه 1.4.0
+
+- فایل‌های بسته جدید را در پوشه `~/projects` استخراج و روی پوشه پروژه قبلی جایگزین کنید.
+- کلید امضا و Secrets قبلی را نگه دارید؛ کلید جدید نسازید.
+- سپس `npm install --no-audit --no-fund` و بررسی‌های پروژه را اجرا کنید.
+- پس از commit و push، تگ `v1.4.0` را ارسال کنید تا GitHub Actions APK امضاشده را بسازد.

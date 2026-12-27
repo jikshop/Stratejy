@@ -1,6 +1,6 @@
 {
   "appId": "ir.azmoonyar.daftarchestrategy",
-  "appName": "دفترچه استراتژی",
+  "appName": "دفترچه راهبرد",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {

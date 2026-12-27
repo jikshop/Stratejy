@@ -65,7 +65,7 @@ jobs:
           if version.startswith('v'):
               version = version[1:]
           else:
-              version = '1.3.0-dev.' + os.environ['BUILD_NUMBER']
+              version = '1.4.0-dev.' + os.environ['BUILD_NUMBER']
           s, count_name = re.subn(r"""(?m)^(\s*versionName\s+)["'][^"']*["']""", lambda m: m.group(1) + '"' + version + '"', s, count=1)
           if count_code != 1 or count_name != 1:
               raise SystemExit('Could not safely update Android versionCode/versionName in build.gradle')
@@ -101,7 +101,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
         run: |
           test -f "$SIGNED_APK"
-          APK="daftarche-strategy-${REF_NAME}.apk"
+          APK="daftarche-raahbord-${REF_NAME}.apk"
           cp "$SIGNED_APK" "$APK"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$APKSIGNER"
@@ -111,7 +111,7 @@ jobs:
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: daftarche-strategy-${{ github.ref_name }}
+          name: daftarche-raahbord-${{ github.ref_name }}
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
           retention-days: 30
