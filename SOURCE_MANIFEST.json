@@ -261,8 +261,8 @@
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordReminderReceiver.java",
-    "size": 6990,
-    "sha256": "aa095149f3b570ff587bcd47b44c0fa9f3e93b0e36c97000aeb4016da00b5141"
+    "size": 7038,
+    "sha256": "e27da0e6116a642e28ce942566a30ae5bb088830820c76ae81d9b0420bc1d9eb"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordReminderReceiver.java.before-hardening",

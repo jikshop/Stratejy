@@ -139,15 +139,15 @@ public class RahbordReminderReceiver extends BroadcastReceiver {
             saved.put("repeat", repeat);
             saved.put("scope", scope);
             if (!prefs.edit().putString("r_" + id, saved.toString()).commit()) return;
-            Intent next = new Intent(context, RahbordReminderReceiver.class);
-            next.putExtra("id", id);
-            next.putExtra("title", title);
-            next.putExtra("body", body);
-            next.putExtra("repeat", repeat);
-            next.putExtra("scope", scope);
-            next.putExtra("at", nextAt);
+            Intent nextIntent = new Intent(context, RahbordReminderReceiver.class);
+            nextIntent.putExtra("id", id);
+            nextIntent.putExtra("title", title);
+            nextIntent.putExtra("body", body);
+            nextIntent.putExtra("repeat", repeat);
+            nextIntent.putExtra("scope", scope);
+            nextIntent.putExtra("at", nextAt);
             android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(
-                    context, id, next,
+                    context, id, nextIntent,
                     android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
             android.app.AlarmManager alarms = (android.app.AlarmManager)
                     context.getSystemService(Context.ALARM_SERVICE);

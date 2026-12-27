@@ -49,6 +49,8 @@ assert.ok(web.includes('loadReminderList();'), 'reminder list must load on app s
 assert.ok(receiver.includes('saved.put("scope", scope)'), 'recurring reminders must retain cycle/step scope');
 assert.ok(receiver.includes('scheduleNext(context, id, title, body, repeat, scope, scheduledAt)'), 'recurring reminders must reschedule after successful delivery');
 assert.ok(receiver.includes('Calendar.DATE'), 'daily/weekly recurrence must use calendar days to respect local time changes');
+assert.ok(receiver.includes('Intent nextIntent = new Intent(context, RahbordReminderReceiver.class);'), 'recurring reminder broadcast intent must use a distinct variable name from the Calendar');
+assert.ok(!/Intent\s+next\s*=\s*new Intent\(context, RahbordReminderReceiver\.class\)/.test(receiver), 'reminder receiver must not redeclare the Calendar variable as an Intent');
 assert.ok(receiver.includes('removeSavedReminder(context, id);'));
 assert.ok(!/if\s*\([^)]*POST_NOTIFICATIONS[^)]*\)\s*\{[\s\S]{0,220}?removeSavedReminder/.test(receiver),
   'notification permission denial must not immediately delete saved reminder metadata');
