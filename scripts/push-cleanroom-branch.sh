@@ -4,7 +4,7 @@ set -Eeuo pipefail
 REPO='jikshop/Stratejy'
 BRANCH='cleanroom-release'
 WORKFLOW='android-signed-release.yml'
-ARTIFACT='daftarche-rahbord-v1.5.0-signed'
+ARTIFACT='daftarche-rahbord-v1.5.1-signed'
 ARCHIVE_INPUT="${1:-}"
 
 if [[ -z "$ARCHIVE_INPUT" || ! -f "$ARCHIVE_INPUT" ]]; then
@@ -47,7 +47,7 @@ GH_LOGIN="$(gh api user --jq '.login')"
 GH_ID="$(gh api user --jq '.id')"
 git config user.name "$GH_LOGIN"
 git config user.email "${GH_ID}+${GH_LOGIN}@users.noreply.github.com"
-git commit -m 'Prepare clean-room Android 1.5.0 signed build'
+git commit -m 'Prepare clean-room Android 1.5.1 signed build'
 git push -u origin "$BRANCH"
 
 wait_for_latest_run() {
@@ -113,7 +113,7 @@ DOWNLOAD_ROOT='/storage/emulated/0/Download'
   echo "ERROR: Android Downloads directory is not writable: $DOWNLOAD_ROOT" >&2
   exit 40
 }
-DOWNLOAD_DIR="$DOWNLOAD_ROOT/daftarche_rahbord_v1.5.0_signed_run_${FINAL_RUN_ID}"
+DOWNLOAD_DIR="$DOWNLOAD_ROOT/daftarche_rahbord_v1.5.1_signed_run_${FINAL_RUN_ID}"
 mkdir "$DOWNLOAD_DIR"
 gh run download "$FINAL_RUN_ID" --repo "$REPO" \
   --name "$ARTIFACT" --dir "$DOWNLOAD_DIR"

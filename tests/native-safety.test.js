@@ -71,7 +71,7 @@ assert.ok(buildScript.includes('npm ci --no-audit --no-fund'));
 assert.ok(buildScript.includes('npm install --no-audit --no-fund --package-lock=true'));
 assert.ok(buildScript.includes('package-lock.json'));
 assert.ok(workflow.includes('package-lock.generated.json'));
-assert.ok(workflow.includes('sha256sum daftarche-rahbord-v1.5.0.apk'));
+assert.ok(workflow.includes('sha256sum daftarche-rahbord-v1.5.1.apk'));
 assert.ok(pushScript.includes('sha256sum -c SHA256SUMS.txt'));
 assert.ok(pushScript.includes('Certificate SHA-256: $ACTUAL_CERT'));
 assert.ok(pushScript.includes('a2f9a64d3e8ce22d169cfff3db3073ac24938033cadf6873813caf6e0716e43d'));

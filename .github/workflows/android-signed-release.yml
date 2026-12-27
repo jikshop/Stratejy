@@ -96,12 +96,12 @@ jobs:
             --ks-key-alias "$ANDROID_KEY_ALIAS" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
             --key-pass env:ANDROID_KEY_PASSWORD \
-            --out signing-output/daftarche-rahbord-v1.5.0.apk \
+            --out signing-output/daftarche-rahbord-v1.5.1.apk \
             "$ALIGNED"
 
-          "$BUILD_TOOLS/zipalign" -c -v 4 signing-output/daftarche-rahbord-v1.5.0.apk
+          "$BUILD_TOOLS/zipalign" -c -v 4 signing-output/daftarche-rahbord-v1.5.1.apk
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs \
-            signing-output/daftarche-rahbord-v1.5.0.apk \
+            signing-output/daftarche-rahbord-v1.5.1.apk \
             > signing-output/signature-report.txt
 
           ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest/ {gsub(":", "", $2); print tolower($2); exit}' signing-output/signature-report.txt)"
@@ -111,15 +111,15 @@ jobs:
             exit 31
           fi
 
-          "$BUILD_TOOLS/aapt" dump badging signing-output/daftarche-rahbord-v1.5.0.apk \
-            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='3' versionName='1.5.0'"
-          (cd signing-output && sha256sum daftarche-rahbord-v1.5.0.apk \
+          "$BUILD_TOOLS/aapt" dump badging signing-output/daftarche-rahbord-v1.5.1.apk \
+            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='4' versionName='1.5.1'"
+          (cd signing-output && sha256sum daftarche-rahbord-v1.5.1.apk \
             | tee SHA256SUMS.txt)
 
       - name: Upload verified signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: daftarche-rahbord-v1.5.0-signed
+          name: daftarche-rahbord-v1.5.1-signed
           path: signing-output/
           if-no-files-found: error
           retention-days: 30

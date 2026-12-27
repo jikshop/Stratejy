@@ -4,7 +4,7 @@
 
 ## مشخصات انتشار
 - Application ID: `ir.azmoonyar.daftarchestrategy`
-- Version name/code: `1.5.0` / `3`
+- Version name/code: `1.5.1` / `4`
 - Android min SDK: 23
 - Target/compile SDK: 35
 - Web origin: `https://localhost`
