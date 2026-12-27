@@ -1,17 +1,19 @@
 {
-  "name": "daftarche-raahbord-android",
-  "version": "1.4.0",
+  "name": "daftarche-rahbord-android",
+  "version": "1.5.0",
   "private": true,
-  "description": "Android app for Daftarche Rahbord",
+  "description": "Daftarche Rahbord Android application",
   "scripts": {
-    "android:sync": "cap sync android"
+    "prepare:android": "bash scripts/prepare-android.sh",
+    "test": "node tests/audit.test.js && node tests/theme-guard.test.js && node tests/native-safety.test.js",
+    "test:syntax": "node --check migration/audit.js && node --check tests/audit.test.js && node --check tests/theme-guard.test.js && node --check tests/native-safety.test.js",
+    "build:all": "bash scripts/build-all.sh"
   },
   "dependencies": {
-    "@capacitor/android": "7.4.3",
-    "@capacitor/core": "7.4.3",
-    "@capacitor/local-notifications": "7.0.2"
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.4.3"
+    "@capacitor/cli": "7.6.11"
   }
 }

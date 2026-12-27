@@ -1,0 +1,137 @@
+const fs = require('fs');
+const assert = require('assert');
+const os = require('os');
+const path = require('path');
+const cp = require('child_process');
+const base = 'android-template/app/src/main';
+const manifest = fs.readFileSync(`${base}/AndroidManifest.xml`, 'utf8');
+const boot = fs.readFileSync(`${base}/java/ir/azmoonyar/daftarchestrategy/RahbordBootReceiver.java`, 'utf8');
+const plugin = fs.readFileSync(`${base}/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java`, 'utf8');
+const receiver = fs.readFileSync(`${base}/java/ir/azmoonyar/daftarchestrategy/RahbordReminderReceiver.java`, 'utf8');
+const prepare = fs.readFileSync('scripts/prepare-android.sh', 'utf8');
+const gradle = fs.readFileSync('android-template/app/build.gradle', 'utf8');
+const workflow = fs.readFileSync('.github/workflows/android-signed-release.yml', 'utf8');
+const buildScript = fs.readFileSync('scripts/build-all.sh', 'utf8');
+const mainActivity = fs.readFileSync(`${base}/java/ir/azmoonyar/daftarchestrategy/MainActivity.java`, 'utf8');
+const pushScript = fs.readFileSync('scripts/push-cleanroom-branch.sh', 'utf8');
+
+assert.ok(manifest.includes('android.intent.action.BOOT_COMPLETED'));
+assert.ok(manifest.includes('android.intent.action.MY_PACKAGE_REPLACED'));
+assert.ok(manifest.includes('androidx.core.content.FileProvider'));
+assert.ok(manifest.includes('@xml/file_paths'));
+assert.ok(boot.includes('Intent.ACTION_MY_PACKAGE_REPLACED'));
+assert.ok(boot.includes('restorePendingReminders(context, true)'));
+assert.ok(mainActivity.indexOf('registerPlugin(RahbordNativePlugin.class)') < mainActivity.indexOf('super.onCreate(savedInstanceState)'));
+assert.ok(plugin.includes('.commit()'), 'reminder metadata must be persisted synchronously before alarm registration');
+assert.ok(plugin.includes('catch (RuntimeException e)'), 'alarm registration failures must be reported and rolled back');
+assert.ok(plugin.includes('RahbordBootReceiver.restorePendingReminders(getContext(), false)'));
+assert.ok(receiver.includes('manager.notify(id, builder.build());'));
+assert.ok(receiver.includes('removeSavedReminder(context, id);'));
+assert.ok(!/if\s*\([^)]*POST_NOTIFICATIONS[^)]*\)\s*\{[\s\S]{0,220}?removeSavedReminder/.test(receiver),
+  'notification permission denial must not immediately delete saved reminder metadata');
+assert.ok(prepare.includes('if [[ -e "$path" || -L "$path" ]]'));
+assert.ok(!/rm\s+-rf\s+www\b/.test(prepare), 'preparation must never delete generated www');
+assert.ok(prepare.indexOf('for path in www android') < prepare.indexOf('STAGE="$(mktemp -d'),
+  'existing outputs must be rejected before staging or mutation');
+assert.ok(gradle.includes("apply from: 'capacitor.build.gradle'"));
+assert.ok(gradle.includes("apply plugin: 'com.android.application'"));
+assert.ok(gradle.includes("implementation project(':capacitor-cordova-android-plugins')"));
+assert.ok(gradle.includes('JavaVersion.VERSION_21'));
+assert.ok(fs.readFileSync('reference/android/build.gradle', 'utf8').includes('com.android.tools.build:gradle:8.7.2'));
+assert.ok(fs.readFileSync('reference/android/gradle/wrapper/gradle-wrapper.properties', 'utf8').includes('gradle-8.11.1-all.zip'));
+assert.ok(!gradle.includes('plugins {'), 'use the Capacitor 7.6.11 Gradle plugin application style');
+assert.ok(workflow.includes('apksigner" verify --verbose --print-certs'));
+assert.ok(workflow.includes('a2f9a64d3e8ce22d169cfff3db3073ac24938033cadf6873813caf6e0716e43d'));
+assert.ok(workflow.includes('KEYSTORE="$RUNNER_TEMP/rahbord-release.jks"'));
+assert.ok(workflow.includes("trap 'rm -f -- \"$KEYSTORE\" \"$ALIGNED\"' EXIT"));
+assert.ok(!workflow.includes('softprops/action-gh-release'), 'cleanroom workflow must not publish a GitHub Release');
+assert.ok(pushScript.includes('git switch -c "$BRANCH" origin/main'));
+assert.ok(pushScript.includes('git push -u origin "$BRANCH"'));
+assert.ok(pushScript.includes('git ls-remote --heads origin'));
+assert.ok(!/git push[^\n]*--force/.test(pushScript), 'branch bridge must never force-push');
+assert.ok(pushScript.includes('gh run watch') && pushScript.includes('gh run download'));
+assert.ok(pushScript.includes('package-lock.generated.json'));
+assert.ok(!/^\s*npm\s+(ci|install)\b/m.test(pushScript), 'Termux bridge must not perform npm installation');
+assert.ok(buildScript.includes('npm ci --no-audit --no-fund'));
+assert.ok(buildScript.includes('npm install --no-audit --no-fund --package-lock=true'));
+assert.ok(buildScript.includes('package-lock.json'));
+assert.ok(workflow.includes('package-lock.generated.json'));
+assert.ok(workflow.includes('sha256sum daftarche-rahbord-v1.5.0.apk'));
+assert.ok(pushScript.includes('sha256sum -c SHA256SUMS.txt'));
+assert.ok(pushScript.includes('Certificate SHA-256: $ACTUAL_CERT'));
+assert.ok(pushScript.includes('a2f9a64d3e8ce22d169cfff3db3073ac24938033cadf6873813caf6e0716e43d'));
+assert.ok(pushScript.includes('NOT INSTALLED'), 'bridge must download but never install the APK');
+
+// Execute the preparation script in an isolated fixture with pre-existing
+// outputs and a harmless fake Capacitor CLI; it must stop before touching them.
+{
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rahbord-prepare-'));
+  try {
+    fs.mkdirSync(path.join(fixture, 'scripts'), { recursive: true });
+    fs.mkdirSync(path.join(fixture, 'web'), { recursive: true });
+    fs.mkdirSync(path.join(fixture, 'node_modules/.bin'), { recursive: true });
+    fs.writeFileSync(path.join(fixture, 'scripts/prepare-android.sh'), prepare);
+    fs.writeFileSync(path.join(fixture, 'web/index.html'), '<html></html>');
+    fs.writeFileSync(path.join(fixture, 'capacitor.config.json'), '{}');
+    const fakeCap = path.join(fixture, 'node_modules/.bin/cap');
+    fs.writeFileSync(fakeCap, '#!/bin/sh\nexit 99\n');
+    fs.chmodSync(fakeCap, 0o755);
+    for (const dir of ['www', 'android']) {
+      fs.mkdirSync(path.join(fixture, dir));
+      fs.writeFileSync(path.join(fixture, dir, 'sentinel.txt'), `preserve-${dir}`);
+    }
+    const result = cp.spawnSync('bash', ['scripts/prepare-android.sh'], {
+      cwd: fixture, encoding: 'utf8'
+    });
+    assert.strictEqual(result.status, 20, `expected safe refusal, got ${result.status}: ${result.stderr}`);
+    assert.strictEqual(fs.readFileSync(path.join(fixture, 'www/sentinel.txt'), 'utf8'), 'preserve-www');
+    assert.strictEqual(fs.readFileSync(path.join(fixture, 'android/sentinel.txt'), 'utf8'), 'preserve-android');
+    assert.ok(!fs.existsSync(path.join(fixture, '.rahbord-www-stage')));
+  } finally {
+    fs.rmSync(fixture, { recursive: true, force: true });
+  }
+}
+
+// Exercise the successful copy/validation path with a fake CLI. This verifies
+// script control flow only; it is deliberately not reported as an Android build.
+{
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rahbord-prepare-ok-'));
+  try {
+    fs.mkdirSync(path.join(fixture, 'scripts'), { recursive: true });
+    fs.copyFileSync('scripts/prepare-android.sh', path.join(fixture, 'scripts/prepare-android.sh'));
+    fs.cpSync('web', path.join(fixture, 'web'), { recursive: true });
+    fs.copyFileSync('capacitor.config.json', path.join(fixture, 'capacitor.config.json'));
+    fs.mkdirSync(path.join(fixture, 'android-template/app'), { recursive: true });
+    fs.copyFileSync('android-template/app/build.gradle', path.join(fixture, 'android-template/app/build.gradle'));
+    fs.cpSync('android-template/app/src/main', path.join(fixture, 'android-template/app/src/main'), { recursive: true });
+    fs.cpSync('reference/android-res', path.join(fixture, 'reference/android-res'), { recursive: true });
+    fs.mkdirSync(path.join(fixture, 'node_modules/.bin'), { recursive: true });
+    const fakeCap = path.join(fixture, 'node_modules/.bin/cap');
+    fs.writeFileSync(fakeCap, [
+      '#!/usr/bin/env bash', 'set -e',
+      'if [[ "$1" == add && "$2" == android ]]; then',
+      '  mkdir -p android/app/src/main/assets/public',
+      "  printf '#!/bin/sh\\n' > android/gradlew",
+      "  printf \"buildscript { dependencies { classpath 'com.android.tools.build:gradle:8.7.2' } }\\n\" > android/build.gradle",
+      '  mkdir -p android/gradle/wrapper',
+      "  printf 'distributionUrl=https\\\\:\\\\/\\\\/services.gradle.org/distributions/gradle-8.11.1-all.zip\\n' > android/gradle/wrapper/gradle-wrapper.properties",
+      "  printf '// generated\\n' > android/app/capacitor.build.gradle",
+      "  printf '<html></html>\\n' > android/app/src/main/assets/public/index.html",
+      'elif [[ "$1" == sync && "$2" == android ]]; then',
+      '  test -d android/app/src/main/assets/public',
+      'else exit 90; fi', ''
+    ].join('\n'));
+    fs.chmodSync(fakeCap, 0o755);
+    const result = cp.spawnSync('bash', ['scripts/prepare-android.sh'], { cwd: fixture, encoding: 'utf8' });
+    assert.strictEqual(result.status, 0, `expected successful preparation: ${result.stdout} ${result.stderr}`);
+    assert.ok(fs.existsSync(path.join(fixture, 'www/index.html')));
+    assert.ok(fs.existsSync(path.join(fixture, 'android/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java')));
+    assert.ok(fs.existsSync(path.join(fixture, 'android/app/src/main/assets/public/index.html')));
+    assert.strictEqual(fs.readdirSync(fixture).some(name => name.startsWith('.rahbord-www-stage.')), false);
+  } finally {
+    fs.rmSync(fixture, { recursive: true, force: true });
+  }
+}
+console.log('PASS: prepare script refuses existing outputs without deleting data');
+console.log('PASS: prepare script completes clean staging flow with a fake Capacitor CLI');
+console.log('PASS: reminder recovery, permission retention, safe preparation and Capacitor Gradle wiring');

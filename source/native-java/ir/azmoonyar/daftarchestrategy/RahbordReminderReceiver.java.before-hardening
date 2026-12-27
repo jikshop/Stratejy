@@ -1,0 +1,28 @@
+package ir.azmoonyar.daftarchestrategy;
+
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import androidx.core.app.NotificationCompat;
+
+public class RahbordReminderReceiver extends BroadcastReceiver {
+    @Override public void onReceive(Context context,Intent intent){
+        String channel="rahbord_reminders";
+        NotificationManager nm=(NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if(Build.VERSION.SDK_INT>=26){NotificationChannel c=new NotificationChannel(channel,"یادآوری‌های دفترچه راهبرد",NotificationManager.IMPORTANCE_HIGH);nm.createNotificationChannel(c);}
+        Intent launch=context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        PendingIntent pi=PendingIntent.getActivity(context,0,launch,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+        int id=intent.getIntExtra("id",(int)System.currentTimeMillis());
+        context.getSharedPreferences("rahbord_reminders",Context.MODE_PRIVATE).edit().remove("r_"+id).apply();
+        NotificationCompat.Builder b=new NotificationCompat.Builder(context,channel)
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle(intent.getStringExtra("title")!=null?intent.getStringExtra("title"):"یادآوری دفترچه راهبرد")
+                .setContentText(intent.getStringExtra("body")!=null?intent.getStringExtra("body"):"زمان پیگیری چرخه فرا رسیده است.")
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).setContentIntent(pi);
+        nm.notify(id,b.build());
+    }
+}

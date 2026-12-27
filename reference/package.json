@@ -1,0 +1,16 @@
+{
+  "name": "daftarche-rahbord-android",
+  "version": "1.5.0",
+  "private": true,
+  "description": "Daftarche Rahbord Android application",
+  "scripts": {
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

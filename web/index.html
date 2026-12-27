@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>دفترچه راهبرد | رویکرد حل مسئله</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#27364e;--text:#edf3fb;--muted:#9eacc1;--teal:#42d6c2;--blue:#6ea8ff;--amber:#f4bd62;--red:#ff7f88;--green:#55d69a;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1b3150 0,transparent 35%),var(--bg);color:var(--text);font-family:Vazirmatn, Tahoma, sans-serif;line-height:1.7}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1440px;margin:auto;padding:22px;display:grid;grid-template-columns:265px minmax(0,1fr);gap:20px;min-height:100vh}
+.sidebar,.panel,.card{background:rgba(17,28,46,.92);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 14px 40px #0002}
+.sidebar{padding:20px;height:calc(100vh - 44px);position:sticky;top:22px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brandmark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--teal),#4386d9);display:grid;place-items:center;color:#081725;font-size:23px;font-weight:800}
+.brand strong{font-size:16px;display:block}.brand small{color:var(--muted);font-size:11px}
+.nav{display:grid;gap:7px;margin-top:22px}.nav button{background:transparent;color:var(--muted);padding:11px 13px;border-radius:12px;text-align:right;display:flex;gap:10px;align-items:center}.nav button.active,.nav button:hover{background:#20334e;color:var(--text)}.nav .ico{width:23px;text-align:center;font-size:17px}
+.sidebar-foot{margin-top:auto;color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:14px}
+main{min-width:0}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 20px}.eyebrow{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.3px}.topbar h1{font-size:25px;margin:3px 0 0}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:10px 15px;border-radius:12px;background:#243550;color:var(--text);border:1px solid #344963;font-size:13px;font-weight:600}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(135deg,#42d6c2,#4b9ee8);color:#071725;border:0}.btn.subtle{background:transparent}.btn.danger{color:#ff9ba2;border-color:#713b4a;background:#321e2b}.btn.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{padding:19px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}
+.card h2,.card h3{margin:0 0 12px}.card h2{font-size:17px}.card h3{font-size:14px}.muted{color:var(--muted)}.smalltext{font-size:12px;color:var(--muted)}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#17263b;border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.search{background:#0c1727;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:9px 12px;min-width:190px;outline:none}.search:focus,input:focus,textarea:focus,select:focus{border-color:var(--teal)!important;box-shadow:0 0 0 3px #42d6c21a}
+.strategy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.strategy{background:#15243a;border:1px solid var(--line);border-radius:15px;padding:15px;transition:.2s}.strategy:hover{border-color:#4b718d;transform:translateY(-2px)}.strategy-head{display:flex;justify-content:space-between;gap:8px}.strategy h3{margin:0;font-size:15px}.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#203e4a;color:#8ce8da;font-size:10px}.strategy p{font-size:12px;color:var(--muted);min-height:40px;margin:8px 0}.progress{height:6px;background:#29394f;border-radius:8px;overflow:hidden}.progress i{height:100%;display:block;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:8px}.strategy-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11px;color:var(--muted)}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed #3a4a60;border-radius:15px}
+.hidden{display:none!important}
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#b9c7d9}.field input,.field textarea,.field select{width:100%;background:#0c1727;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--text);outline:none}.field textarea{min-height:82px;resize:vertical}.step-edit{background:#15243a;border:1px solid var(--line);padding:12px;border-radius:13px;margin:10px 0}.step-edit-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.step-edit .field{margin-top:8px}
+.runhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.run-title h2{margin:0 0 4px}.run-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:15px;margin-top:15px}
+.roadmap{padding:15px;background:#0e1929;border:1px solid var(--line);border-radius:15px;overflow-x:auto}.nodes{display:flex;align-items:flex-start;gap:0;min-width:max-content;padding:10px 5px 15px}.node-wrap{display:flex;align-items:center}.node{width:84px;text-align:center;cursor:pointer;background:transparent;color:var(--muted);padding:0 4px}.node-circle{width:43px;height:43px;border-radius:50%;border:2px solid #52627a;margin:0 auto 7px;display:grid;place-items:center;background:#17243a;font-size:14px;font-weight:800;transition:.2s}.node .node-label{font-size:10px;line-height:1.4;display:block;max-width:82px;overflow-wrap:anywhere}.node.current .node-circle{border:3px solid var(--teal);background:#16443f;color:#a9fff1;box-shadow:0 0 0 5px #42d6c21a}.node.done .node-circle{background:#174b3c;border-color:var(--green);color:#b5ffdb}.node.failed .node-circle{background:#512b35;border-color:var(--red);color:#ffd0d4}.node.review .node-circle{border-color:var(--amber);color:#ffe0a6}.connector{width:34px;height:2px;background:#43536a;margin-top:-19px}.connector.done{background:var(--green)}
+.step-detail{background:#15243a;border:1px solid var(--line);border-radius:15px;padding:17px}.step-detail h3{font-size:19px;margin:5px 0}.step-detail .desc{font-size:13px;color:var(--muted)}.step-meta{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.pill{background:#22344d;border-radius:20px;padding:4px 9px;font-size:10px;color:#c4d3e5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.notearea{width:100%;min-height:95px;background:#0c1727;border:1px solid var(--line);border-radius:11px;padding:10px;color:var(--text);outline:none;margin-top:6px}
+.kpi{display:flex;justify-content:space-between;font-size:12px;margin:8px 0}.activity{display:grid;gap:9px}.activity-item{border-right:2px solid #3b8e85;padding:2px 10px;font-size:11px;color:var(--muted)}.activity-item b{color:var(--text);display:block;font-size:12px}
+.modal-back{position:fixed;inset:0;background:#050a12cc;display:grid;place-items:center;padding:15px;z-index:5}.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#111c2e;border:1px solid #40516a;border-radius:20px;padding:20px;box-shadow:0 30px 90px #0008}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{font-size:18px;margin:0}.close{background:#26364d;color:white;border-radius:10px;width:34px;height:34px}
+.toast{position:fixed;bottom:20px;left:20px;background:#d7fff5;color:#08221f;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:0 8px 30px #0005;z-index:10;animation:up .25s}@keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+footer{text-align:center;color:#718198;font-size:10px;padding:20px}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr;padding:12px 12px 96px;gap:12px}
+ .sidebar{height:auto;position:static;padding:12px;border-radius:16px}
+ .brand{padding:0;border:0}.brandmark{width:38px;height:38px}
+ .nav{position:fixed;z-index:20;bottom:0;right:0;left:0;margin:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:rgba(12,22,37,.97);border-top:1px solid #35465e;backdrop-filter:blur(16px)}
+ .nav button{min-width:0;min-height:58px;padding:6px 3px;border-radius:11px;display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:center;white-space:normal;font-size:10px;line-height:1.35}
+ .nav .ico{width:auto;font-size:19px;line-height:1.2}
+ .nav button.active{background:#203b4e;color:#a4f7e9}
+ .sidebar-foot{display:none}
+ .span8,.span7,.span6,.span5,.span4{grid-column:span 12}
+ .run-layout{grid-template-columns:1fr}
+ .topbar{margin:2px 0 14px}
+}
+@media(max-width:580px){
+ body{font-size:14px}
+ .app{padding:9px 9px calc(88px + env(safe-area-inset-bottom));gap:10px}
+ .sidebar{padding:10px 12px}
+ .brand strong{font-size:14px}.brand small{font-size:10px}
+ .topbar{align-items:stretch;flex-direction:column;gap:9px}
+ .topbar h1{font-size:19px;line-height:1.45}
+ .top-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .top-actions .btn{min-height:43px;padding:8px 9px;font-size:12px}
+ .card{padding:13px;border-radius:15px}
+ .card h2{font-size:15px}
+ .strategy-list{grid-template-columns:1fr}
+ .strategy{padding:13px}
+ .strategy-foot{align-items:flex-start;flex-direction:column;gap:8px}
+ .strategy-foot .actions{width:100%}.strategy-foot .actions .btn{flex:1}
+ .statrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .stat{padding:9px 7px;border-radius:11px}.stat b{font-size:17px}.stat span{font-size:10px}
+ .editor{grid-template-columns:1fr}.field.full{grid-column:auto}
+ .field input,.field textarea,.field select,.search{font-size:16px;min-height:44px}
+ .field textarea{min-height:90px}
+ .btn{min-height:42px;padding:9px 12px}
+ .btn.small{min-height:38px;padding:7px 10px}
+ .toolbar{align-items:stretch}
+ .toolbar .search{width:100%;min-width:0}
+ .toolbar:has(.search){flex-direction:column}
+ .roadmap{padding:10px 7px}
+ .nodes{padding:8px 2px 12px}
+ .node{width:72px}
+ .node-circle{width:42px;height:42px}
+ .connector{width:22px}
+ .node .node-label{font-size:9px;max-width:70px}
+ .step-detail{padding:13px}
+ .step-detail h3{font-size:17px}
+ .actions{gap:6px}
+ .actions .btn{flex:1}
+ .notearea{font-size:16px;min-height:105px}
+ .modal-back{padding:0;align-items:end}
+ .modal{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+ .modal .actions{position:sticky;bottom:-18px;background:#111c2e;padding:10px 0 calc(8px + env(safe-area-inset-bottom));z-index:2}
+ .modal-head{position:sticky;top:-16px;background:#111c2e;padding:5px 0 12px;z-index:2}
+ footer{padding:14px 5px}
+}
+@media(max-width:360px){
+ .nav button{font-size:9px}
+ .nav .ico{font-size:17px}
+ .stat b{font-size:15px}
+ .topbar h1{font-size:17px}
+}
+
+/* Mobile interaction refinements */
+button, .node { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, .node:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+
+/* Rahbord design system v1.5 */
+:root{--accent:#42d6c2;--surface-radius:18px;--density-gap:15px}
+body[data-theme-mode="light"]{--bg:#f3f6fb;--panel:#fff;--panel2:#edf2f8;--line:#dce4ee;--text:#182437;--muted:#65748a;background:var(--bg);color:var(--text)}
+body[data-theme-mode="light"] .sidebar,body[data-theme-mode="light"] .panel,body[data-theme-mode="light"] .card{background:#fff;box-shadow:0 8px 28px #1c355010}
+body[data-theme-mode="light"] .stat,body[data-theme-mode="light"] .strategy,body[data-theme-mode="light"] .search,body[data-theme-mode="light"] .field input,body[data-theme-mode="light"] .field textarea,body[data-theme-mode="light"] .field select{background:#f7f9fc;color:#182437;border-color:#dce4ee}
+body[data-theme-mode="light"] .nav button.active,body[data-theme-mode="light"] .nav button:hover{background:#eaf0f7;color:#182437}
+body[data-theme-mode="light"] .btn{background:#edf2f8;color:#26364c;border-color:#d8e1ec}body[data-theme-mode="light"] .btn.primary{background:linear-gradient(135deg,#18a99a,#4b91df);color:#fff}
+body[data-theme-mode="light"] .tag{background:#e5f5f2;color:#087e76}body[data-theme-mode="light"] .activity-item,body[data-theme-mode="light"] .step-detail,body[data-theme-mode="light"] .roadmap{background:#f7f9fc;color:#26364c;border-color:#dce4ee}
+body[data-theme-mode="light"] .node{color:#26364c}body[data-theme-mode="light"] .stat span,body[data-theme-mode="light"] .smalltext{color:#65748a}
+body[data-theme-mode="light"] .progress{background:#dce5ef}
+body[data-theme-mode="light"] .step-edit,body[data-theme-mode="light"] .step-detail,body[data-theme-mode="light"] .roadmap,body[data-theme-mode="light"] .modal{background:#fff;color:#182437;border-color:#dce4ee}
+body[data-theme-mode="light"] .pill{background:#edf2f8;color:#3e526b}body[data-theme-mode="light"] .node-circle{background:#edf2f8;color:#34465d;border-color:#aebdce}
+body[data-theme-mode="light"] .node.done .node-circle{background:#d9f5e7;color:#087e5b}body[data-theme-mode="light"] .node.failed .node-circle{background:#fde7e9;color:#a33342}
+body[data-theme-mode="light"] .notearea{background:#f7f9fc;color:#182437;border-color:#dce4ee}body[data-theme-mode="light"] .field label{color:#42536a}
+body[data-theme-mode="light"] .modal .actions,body[data-theme-mode="light"] .modal-head{background:#fff}body[data-theme-mode="light"] .close{background:#e8eef5;color:#26364c}
+body[data-theme-mode="light"] .btn.danger{background:#fff0f1;color:#a33342;border-color:#f0c6cb}
+body[data-theme-level="simple"] .card,body[data-theme-level="simple"] .sidebar,body[data-theme-level="simple"] .strategy{box-shadow:none;border-radius:10px}
+body[data-theme-level="simple"] .app{gap:12px}body[data-theme-level="simple"] .card{padding:14px}
+body[data-theme-level="pro"] .card,body[data-theme-level="pro"] .sidebar{box-shadow:0 16px 44px #0003;border-radius:22px}
+body[data-theme-level="pro"] .brandmark{box-shadow:0 7px 20px color-mix(in srgb,var(--accent) 28%,transparent)}
+body[data-theme-density="compact"] .card{padding:12px}body[data-theme-density="compact"] .grid{gap:9px}body[data-theme-density="compact"] .strategy{padding:11px}
+body[data-accent="blue"]{--teal:#6ea8ff;--accent:#6ea8ff}body[data-accent="violet"]{--teal:#b49aff;--accent:#b49aff}body[data-accent="amber"]{--teal:#f4bd62;--accent:#f4bd62}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:800px){.app{display:block;padding:12px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}.sidebar{position:fixed;z-index:1000;left:10px;right:10px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));height:auto;padding:7px;border-radius:17px}.brand,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;gap:3px;margin:0;scrollbar-width:none}.nav button{flex:0 0 auto;min-width:56px;justify-content:center;flex-direction:column;gap:1px;padding:6px 9px;font-size:10px}.nav .ico{font-size:16px}.topbar{align-items:flex-start;flex-direction:column}.topbar h1{font-size:20px}.top-actions{width:100%}.top-actions .btn{flex:1;padding:8px 9px;font-size:11px}.grid{gap:10px}.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.strategy-list{grid-template-columns:1fr}.editor{grid-template-columns:1fr}.field.full{grid-column:auto}}
+
+</style>
+
+<meta name="application-name" content="دفترچه راهبرد">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="دفترچه راهبرد">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">◎</div><div><strong>دفترچه راهبرد</strong><small>رویکردی برای حل مسئله</small></div></div>
+ <nav class="nav">
+  <button class="active" data-view="home"><span class="ico">⌂</span> نمای کلی</button>
+  <button data-view="library"><span class="ico">▤</span> کتابخانه راهبردها</button>
+  <button data-view="run"><span class="ico">◉</span> اجرای جاری</button>
+  <button data-view="guide"><span class="ico">✧</span> راهنمای روش</button>
+  <button data-view="ai"><span class="ico">✦</span> AI</button>
+  <button data-view="settings"><span class="ico">⚙</span> تنظیمات</button>
+ </nav>
+ <div class="sidebar-foot">نسخه ۱.۵.۰ · ذخیره‌سازی محلی در همین مرورگر<br>اطلاعات شما به سرور ارسال نمی‌شود.</div>
+</aside>
+<main>
+ <header class="topbar"><div><div class="eyebrow">THINK · PLAN · EXECUTE · LEARN</div><h1 id="pageTitle">فضای مدیریت راهبردها</h1></div><div class="top-actions"><button class="btn subtle" onclick="importButton()">⇧ بازیابی</button><button class="btn subtle" onclick="exportData()">⇩ پشتیبان‌گیری</button><button class="btn subtle" onclick="showView('settings')">⚙ تنظیمات</button><button class="btn primary" onclick="newStrategy()">＋ راهبرد جدید</button></div></header>
+ <section id="homeView" class="view">
+  <div class="grid">
+   <div class="card span12"><div class="toolbar"><div><h2>از مسئله تا نتیجه</h2><div class="smalltext">روش خود را بسازید، اجرا کنید، بیاموزید و دوباره به کار بگیرید.</div></div><span class="tag">فضای شخصی حل مسئله</span></div>
+    <div class="statrow"><div class="stat"><b id="statStrategies">۰</b><span>راهبرد ذخیره‌شده</span></div><div class="stat"><b id="statActive">۰</b><span>اجرای فعال</span></div><div class="stat"><b id="statDone">۰</b><span>اجرای تکمیل‌شده</span></div></div>
+   </div>
+   <div class="card span8"><div class="toolbar"><h2>راهبردهای اخیر</h2><button class="btn small" onclick="showView('library')">مشاهده همه</button></div><div id="recentList" class="strategy-list"></div></div>
+   <div class="card span4"><h2>چرخه پیشنهادی حل مسئله</h2><div class="activity">
+    <div class="activity-item"><b>۱. تعریف</b>مسئله دقیقاً چیست و شواهد ما کدام‌اند؟</div>
+    <div class="activity-item"><b>۲. طراحی</b>چه راه‌هایی داریم و معیار انتخاب چیست؟</div>
+    <div class="activity-item"><b>۳. اقدام</b>گام بعدی قابل مشاهده چیست؟</div>
+    <div class="activity-item"><b>۴. ارزیابی</b>نتیجه با هدف چه تفاوتی دارد؟</div>
+    <div class="activity-item"><b>۵. یادگیری</b>روش را حفظ، اصلاح یا کنار بگذاریم؟</div>
+   </div></div>
+   <div class="card span12"><h2>شروع سریع</h2><div class="toolbar"><div class="smalltext">برای آشنایی، یکی از الگوهای آماده را به کتابخانه خود اضافه کنید.</div><div class="actions"><button class="btn" onclick="addTemplate('software')">＋ چرخه توسعه نرم‌افزار</button><button class="btn" onclick="addTemplate('problem')">＋ حل مسئله عمومی</button><button class="btn" onclick="addTemplate('research')">＋ پژوهش و بررسی فرضیه</button></div></div></div>
+  </div>
+ </section>
+ <section id="libraryView" class="view hidden">
+  <div class="card"><div class="toolbar"><div><h2>کتابخانه راهبردها</h2><div class="smalltext">هر راهبرد یک الگوی قابل استفاده مجدد است.</div></div><input id="searchInput" class="search" placeholder="جستجو در عنوان و توضیحات..." oninput="renderLibrary()"></div><div id="libraryList" class="strategy-list"></div></div>
+ </section>
+ <section id="runView" class="view hidden">
+  <div id="runEmpty" class="card empty">هنوز اجرایی انتخاب نشده است.<br><button class="btn primary" style="margin-top:12px" onclick="showView('library')">انتخاب راهبرد</button></div>
+  <div id="runContent" class="hidden">
+   <div class="card"><div class="runhead"><div class="run-title"><div class="eyebrow">STRATEGY IN ACTION</div><h2 id="runName"></h2><div id="runDescription" class="smalltext"></div></div><div class="actions"><button class="btn small" onclick="restartRun()">↻ شروع مجدد</button><button class="btn small" onclick="editCurrentStrategy()">ویرایش الگو</button><button class="btn small subtle" onclick="showView('library')">کتابخانه</button></div></div>
+    <div style="margin-top:17px"><div class="kpi"><span>پیشرفت اجرای جاری</span><b id="progressLabel">۰٪</b></div><div class="progress" style="height:9px"><i id="runProgress" style="width:0%"></i></div></div>
+    <div class="run-layout"><div>
+      <div class="roadmap"><div class="smalltext" style="margin:0 5px 7px">مسیر راهبرد · برای مشاهده هر مرحله روی دایره آن بزنید</div><div id="nodes" class="nodes"></div></div>
+      <div id="stepPanel" class="step-detail" style="margin-top:13px"></div>
+    </div>
+    <div class="card" style="padding:15px"><h3>وضعیت این اجرا</h3><div class="statrow" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b id="runDone">۰</b><span>مراحل موفق</span></div><div class="stat"><b id="runTotal">۰</b><span>کل مراحل</span></div></div><h3 style="margin-top:18px">یادداشت اجرای کلی</h3><textarea id="runNotes" class="notearea" placeholder="مشاهدات، تصمیم‌ها یا نکات مهم این اجرا..." oninput="saveRunNotes()"></textarea><div class="smalltext" style="margin-top:9px">وضعیت‌ها در همین مرورگر ذخیره می‌شوند. برای نگهداری بلندمدت، خروجی پشتیبان بگیرید.</div></div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="guideView" class="view hidden">
+  <div class="grid">
+   <div class="card span6"><h2>چطور از دفترچه استفاده کنم؟</h2><ol class="smalltext" style="line-height:2.2"><li>یک راهبرد جدید بسازید یا الگوی آماده را انتخاب کنید.</li><li>مسئله، هدف و معیار موفقیت را دقیق بنویسید.</li><li>مراحل را به اقدام‌های روشن و قابل ارزیابی تقسیم کنید.</li><li>اجرا را شروع کنید و وضعیت هر مرحله را ثبت کنید.</li><li>در پایان، نتیجه را ارزیابی و آموخته‌ها را ثبت کنید.</li><li>در صورت نیاز، الگو را اصلاح و اجرای تازه‌ای آغاز کنید.</li></ol></div>
+   <div class="card span6"><h2>معنای وضعیت دایره‌ها</h2><div class="activity"><div class="activity-item"><b style="color:var(--teal)">◎ جاری</b>مرحله‌ای که اکنون روی آن کار می‌کنید.</div><div class="activity-item"><b style="color:var(--green)">✓ موفق</b>مرحله انجام شده و معیار آن برآورده شده است.</div><div class="activity-item"><b style="color:var(--red)">!</b>مرحله انجام شده اما نتیجه مطلوب نبوده است.</div><div class="activity-item"><b style="color:var(--amber)">↻ بازبینی</b>نیازمند بررسی یا اصلاح مجدد است.</div><div class="activity-item"><b>○ در انتظار</b>هنوز نوبت اجرای آن نرسیده است.</div></div></div>
+   <div class="card span12"><h2>یک نکته مهم درباره روش‌شناسی</h2><p class="smalltext">تکمیل مراحل به‌تنهایی اثبات نمی‌کند که مسئله حل شده است. معیار موفقیت باید پیش از اجرا تعریف شود و در پایان با شواهد واقعی مقایسه گردد. اگر نتیجه ضعیف بود، می‌توانید به مرحله قبل برگردید، راهبرد را ویرایش کنید و اجرای جدیدی بسازید؛ سوابق اجرای قبلی حفظ می‌شوند.</p></div>
+  </div>
+ </section>
+ <section id="settingsView" class="view hidden">
+  <div class="grid">
+   <div class="card span12"><h2>ظاهر و تجربه کاربری</h2><p class="smalltext">پوسته، تراکم و رنگ‌ها در همین دستگاه ذخیره می‌شوند.</p>
+    <div class="editor">
+     <div class="field"><label>سطح پوسته</label><select id="themeLevel" onchange="applyTheme()"><option value="simple">ساده</option><option value="balanced" selected>متوسط</option><option value="pro">حرفه‌ای</option></select></div>
+     <div class="field"><label>حالت رنگ</label><select id="themeMode" onchange="applyTheme()"><option value="dark">تیره</option><option value="light">روشن</option><option value="system">هماهنگ با دستگاه</option></select></div>
+     <div class="field"><label>رنگ اصلی</label><select id="themeAccent" onchange="applyTheme()"><option value="teal">فیروزه‌ای</option><option value="blue">آبی</option><option value="violet">بنفش</option><option value="amber">کهربایی</option></select></div>
+     <div class="field"><label>تراکم نمایش</label><select id="themeDensity" onchange="applyTheme()"><option value="comfortable">راحت</option><option value="compact">فشرده</option></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" onclick="saveTheme()">ذخیره پوسته</button><button class="btn" onclick="resetTheme()">بازنشانی</button></div>
+   </div>
+   <div class="card span6"><h2>پنجره شناور سراسری</h2><p class="smalltext">برای نمایش روی سایر برنامه‌ها، اجازه نمایش روی برنامه‌های دیگر را فعال کنید. شناور فقط هنگام وجود چرخه فعال قابل استفاده است.</p><div class="actions"><button class="btn primary" onclick="enableGlobalOverlay()">فعال‌سازی پنجره شناور</button><button class="btn" onclick="disableGlobalOverlay()">خاموش‌کردن شناور</button></div><div id="overlayStatus" class="smalltext" aria-live="polite"></div></div>
+   <div class="card span6"><h2>نمایش تمام‌صفحه</h2><p class="smalltext">نوار وضعیت و نوار پیمایش سیستم در حالت غوطه‌ور پنهان می‌شوند. با دکمه زیر از این حالت خارج شوید.</p><div class="actions"><button class="btn primary" onclick="toggleFullscreen(true)">ورود به تمام‌صفحه</button><button class="btn" onclick="toggleFullscreen(false)">خروج از تمام‌صفحه</button></div></div>
+   <div class="card span12"><h2>یادآوری و پیگیری چرخه</h2><div class="editor"><div class="field"><label>عنوان یادآوری</label><input id="reminderTitle" placeholder="مثلاً پیگیری مرحله پژوهش"></div><div class="field"><label>زمان یادآوری</label><input id="reminderAt" type="datetime-local"></div><div class="field full"><label>توضیح</label><textarea id="reminderNote" placeholder="چه کاری باید پیگیری شود؟"></textarea></div></div><div class="actions"><button class="btn primary" onclick="scheduleReminder()">ثبت یادآوری</button></div><div id="reminderStatus" class="smalltext" aria-live="polite"></div></div>
+  </div>
+ </section>
+ <section id="aiView" class="view hidden">
+  <div class="card" style="padding:0;overflow:hidden">
+   <div style="padding:16px 18px 8px">
+    <h2 style="margin:0 0 5px">دستیار AI برای طراحی راهبرد</h2>
+    <div class="smalltext">متغیرهای مسئله را وارد کنید، پرامپت را بسازید و متن آماده را به مدل هوش مصنوعی بدهید. داده‌ها به‌صورت خودکار ارسال نمی‌شوند.</div>
+   </div>
+   <iframe id="aiPromptFrame" title="سازنده پرامپت AI" loading="lazy" style="display:block;width:100%;height:1250px;border:0;background:#f4f6fb"></iframe>
+  </div>
+ </section>
+ <footer>دفترچه راهبرد · نسخه ۱.۵.۰ · داده‌ها در حافظه مرورگر شما نگهداری می‌شوند.</footer>
+</main>
+</div>
+<div id="modalRoot"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden" onchange="importData(event)">
+<script>
+const KEY='strategy_notebook_v1';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+let storageLoadError=null, rawRecoveryExported=false, backupExported=false;
+let data=load(), currentRunId=null, selectedStep=0, editingId=null;
+function load(){
+ const raw=localStorage.getItem(KEY);
+ if(raw===null)return {strategies:[],runs:[]};
+ try{
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.strategies)||!Array.isArray(parsed.runs))throw new Error('ساختار داده معتبر نیست');
+  return parsed;
+ }catch(e){storageLoadError=e;console.error('Legacy data was not changed:',e);return {strategies:[],runs:[]}}
+}
+// Historical labels and user-authored text are immutable during startup.
+function migrateStoredWording(){return false}
+if(storageLoadError){setTimeout(()=>toast('داده‌های قبلی قابل‌خواندن نیستند؛ برای جلوگیری از ازدست‌رفتن اطلاعات، ذخیره‌سازی غیرفعال شد. از نسخه قبلی خروجی پشتیبان بگیرید.'),0)}
+function persist(){if(storageLoadError){toast('ذخیره‌سازی متوقف است؛ ابتدا از داده‌های نسخه قبلی پشتیبان بگیرید.');return}localStorage.setItem(KEY,JSON.stringify(data));renderHome();renderLibrary();syncNativeRun()}
+function toast(s){let t=document.createElement('div');t.className='toast';t.textContent=s;document.body.append(t);setTimeout(()=>t.remove(),2300)}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));document.getElementById(v+'View').classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.getElementById('pageTitle').textContent=({home:'فضای مدیریت راهبردها',library:'کتابخانه راهبردها',run:'اجرای راهبرد',guide:'راهنمای استفاده',ai:'AI · طراحی راهبرد با هوش مصنوعی',settings:'تنظیمات و شخصی‌سازی'})[v];if(v==='home')renderHome();if(v==='library')renderLibrary();if(v==='run')renderRun();if(v==='settings')loadThemeControls();syncNativeRun()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+const aiFrame=document.getElementById('aiPromptFrame');
+aiFrame.srcdoc="<!doctype html>\n<html lang=\"fa\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<meta name=\"theme-color\" content=\"#172554\">\n<title>سازنده پرامپت تولید راهبرد</title>\n<style>\n:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dbe2ee;--primary:#3157c8;--soft:#edf2ff;--ok:#087e5b}\n*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,\"Segoe UI\",sans-serif;line-height:1.85}\nheader{background:linear-gradient(135deg,#172554,#3157c8);color:#fff;padding:25px 18px}\n.wrap{max-width:980px;margin:auto;padding:0 14px}h1{font-size:clamp(21px,4vw,30px);margin:0 0 5px}header p{margin:0;color:#dbeafe}\nmain{padding:20px 0 40px}.layout{display:grid;grid-template-columns:1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 5px 20px #1e293b0a}\nh2{font-size:18px;margin:0 0 12px}.hint{color:var(--muted);font-size:13px;margin-top:-5px}\nlabel{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}\ninput,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}\ntextarea{min-height:85px;resize:vertical}input:focus,textarea:focus,select:focus{outline:3px solid #3157c822;border-color:var(--primary)}\n.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}\nbutton{border:0;border-radius:11px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}\n.primary{background:var(--primary);color:#fff}.secondary{background:var(--soft);color:#2444a0}.quiet{background:#eef2f7;color:#334155}\n#output{min-height:430px;font-family:ui-monospace,Consolas,monospace;direction:rtl;white-space:pre-wrap;line-height:1.8;font-size:13px}\n.status{font-size:13px;color:var(--ok);min-height:24px;margin-top:8px}\n.note{background:#fff8e6;border:1px solid #f2d48b;border-radius:12px;padding:12px;font-size:13px;color:#704f08}\nfooter{text-align:center;color:var(--muted);font-size:12px;padding:20px}\n@media(max-width:600px){.row{grid-template-columns:1fr}.card{padding:14px}header{padding:20px 14px}button{flex:1}}\n</style>\n</head>\n<body>\n<header><div class=\"wrap\"><h1>سازنده پرامپت تولید راهبرد</h1><p>متغیرها را تغییر دهید و پرامپت نهایی را برای دریافت JSON سازگار با دفترچه راهبرد بسازید.</p></div></header>\n<main class=\"wrap\">\n<div class=\"layout\">\n<section class=\"card\">\n<h2>۱. تنظیم متغیرهای مسئله</h2>\n<p class=\"hint\">مقادیر این بخش در متن پرامپت جای‌گذاری می‌شوند. می‌توانید فقط فیلدهای مرتبط را پر کنید.</p>\n<label for=\"topic\">موضوع یا مسئله اصلی *</label><textarea id=\"topic\" placeholder=\"مثلاً طراحی یک سامانه آموزشی امن و قابل توسعه\"></textarea>\n<div class=\"row\">\n<div><label for=\"goal\">هدف نهایی</label><textarea id=\"goal\" placeholder=\"می‌خواهم به چه نتیجه‌ای برسم؟\"></textarea></div>\n<div><label for=\"audience\">مخاطب یا ذی‌نفعان</label><input id=\"audience\" placeholder=\"مثلاً مدیر، معلم، دانش‌آموز\"></div>\n</div>\n<div class=\"row\">\n<div><label for=\"context\">زمینه و شرایط موجود</label><textarea id=\"context\" placeholder=\"وضعیت فعلی، امکانات، محدودیت‌ها...\"></textarea></div>\n<div><label for=\"constraints\">محدودیت‌ها و منابع</label><textarea id=\"constraints\" placeholder=\"زمان، بودجه، فناوری، نیروی انسانی...\"></textarea></div>\n</div>\n<div class=\"row\">\n<div><label for=\"success\">معیارهای موفقیت</label><textarea id=\"success\" placeholder=\"چگونه موفقیت را اندازه می‌گیریم؟\"></textarea></div>\n<div><label for=\"research\">نیاز به پژوهش و منابع</label><select id=\"research\"><option value=\"در صورت نیاز، منابع معتبر، مقالات علمی و مستندات فنی روز را جست‌وجو و ارزیابی کن؛ منابع و تاریخ آن‌ها را ذکر کن.\">پژوهش و جست‌وجوی منابع در صورت نیاز</option><option value=\"حتماً پژوهش عمیق انجام بده؛ مقالات علمی، استانداردها، مستندات رسمی و شواهد مخالف را بررسی و منابع را ذکر کن.\">پژوهش عمیق الزامی</option><option value=\"فعلاً فقط بر اطلاعات ارائه‌شده و دانش پایدار تکیه کن و اگر داده‌ای کافی نیست آن را مشخص کن؛ جست‌وجوی وب انجام نده.\">بدون جست‌وجوی وب</option></select></div>\n</div>\n<div class=\"row\">\n<div><label for=\"steps\">تعداد مراحل پیشنهادی</label><select id=\"steps\"><option value=\"حداقل ۳ و حداکثر ۱۵ مرحله\">۳ تا ۱۵ مرحله</option><option value=\"۵ تا ۷ مرحله\">۵ تا ۷ مرحله</option><option value=\"۸ تا ۱۰ مرحله\">۸ تا ۱۰ مرحله</option><option value=\"۱۰ تا ۱۵ مرحله\">۱۰ تا ۱۵ مرحله</option></select></div>\n<div><label for=\"style\">رویکرد اجرا</label><select id=\"style\"><option>مرحله‌ای، شواهدمحور و قابل ارزیابی</option><option>چابک و تکرارشونده با بازخورد مستمر</option><option>پژوهشی و مبتنی بر آزمون فرضیه</option><option>مهندسی و کنترل ریسک</option></select></div>\n</div>\n<div class=\"actions\"><button class=\"primary\" id=\"build\">ساخت پرامپت</button><button class=\"quiet\" id=\"reset\">پاک‌کردن فرم</button></div>\n</section>\n<section class=\"card\">\n<h2>۲. پرامپت آماده</h2>\n<p class=\"hint\">متن زیر را کپی کنید و در چت‌بات وارد کنید. خروجی مورد درخواست، JSON خام و قابل ورود به نرم‌افزار است.</p>\n<textarea id=\"output\" spellcheck=\"false\" aria-label=\"پرامپت تولیدشده\" placeholder=\"پس از تکمیل متغیرها، روی «ساخت پرامپت» بزنید.\"></textarea>\n<div class=\"actions\"><button class=\"primary\" id=\"copy\">کپی پرامپت</button><button class=\"secondary\" id=\"download\">دریافت فایل TXT</button></div>\n<div class=\"status\" id=\"status\" role=\"status\" aria-live=\"polite\"></div>\n</section>\n<div class=\"note\"><b>نکته سازگاری:</b> ساختار خروجی مطابق قالب فعلی <code>strategy-notebook-v1</code> است. هر مرحله فقط سه فیلد متنی «عنوان»، «شرح اقدامات» و «خروجی مورد انتظار» دارد؛ بنابراین معیارهای تکمیل، شواهد، ریسک و شرط عبور باید در شرح مرحله گنجانده شوند.</div>\n</div>\n</main>\n<footer>نسخه مستقل HTML — اطلاعات فرم روی سرور ارسال یا ذخیره نمی‌شود.</footer>\n<script>\nconst $=id=>document.getElementById(id);\nconst val=id=>$(id).value.trim();\nfunction buildPrompt(){\n const topic=val('topic');\n if(!topic){$('status').textContent='ابتدا موضوع یا مسئله اصلی را وارد کنید.';$('topic').focus();return;}\n const fields=[\n ['موضوع یا مسئله اصلی',topic],['هدف نهایی',val('goal')||'با تحلیل مسئله، هدف دقیق و قابل سنجش را استخراج کن.'],\n ['مخاطب یا ذی‌نفعان',val('audience')||'در صورت نامشخص بودن، ذی‌نفعان را شناسایی کن.'],\n ['زمینه و شرایط موجود',val('context')||'اطلاعات کافی ارائه نشده؛ موارد نامعلوم را مشخص کن و از جعل واقعیت بپرهیز.'],\n ['محدودیت‌ها و منابع',val('constraints')||'محدودیت‌ها را از داده‌های موجود استخراج و موارد نامعلوم را علامت‌گذاری کن.'],\n ['معیارهای موفقیت',val('success')||'معیارهای روشن، قابل مشاهده و تا حد امکان قابل اندازه‌گیری پیشنهاد کن.']\n ].map(([k,v])=>k+': '+v).join('\\n');\n const prompt=`نقش تو: تحلیل‌گر مسئله، طراح راهبرد و متخصص برنامه‌ریزی اجرایی هستی. باید برای مسئله زیر یک راهبرد عملیاتی، مرحله‌بندی‌شده، واقع‌بینانه و قابل ارزیابی طراحی کنی.\n\nاطلاعات ورودی:\n${fields}\n\nرویکرد اجرا: ${val('style')}\nتعداد مراحل: ${$('steps').value}\n\nدستورهای تحلیل:\n1. مسئله را دقیق تعریف کن و بین واقعیت‌های ارائه‌شده، استنباط‌ها، فرضیه‌ها و اطلاعات نامعلوم تفاوت بگذار.\n2. اگر تعریف مسئله مبهم است، ابهام‌ها و فرض‌های ضروری را آشکارا مشخص کن؛ واقعیت یا داده‌ای جعل نکن.\n3. علت‌های احتمالی را بررسی کن؛ فقط به اولین توضیح یا فرضیه بسنده نکن. توضیحات رقیب و شواهد مخالف را نیز در نظر بگیر.\n4. ${$('research').value}\n5. راهکارهای جایگزین را مقایسه کن و گزینه منتخب را با دلیل انتخاب کن.\n6. ریسک‌ها، وابستگی‌ها، منابع لازم، نقاط شکست و پیامدهای ناخواسته را در طراحی مراحل لحاظ کن.\n7. راهبرد را به گام‌های متوالی و اجرایی تبدیل کن. هر مرحله باید اقدام روشن، خروجی قابل تحویل و روش بررسی نتیجه داشته باشد.\n8. برای هر مرحله، معیار تکمیل، شواهد لازم برای تأیید، ریسک مهم و شرط عبور به مرحله بعد را در متن «شرح اقدامات مرحله» بگنجان.\n9. اگر نتیجه یک مرحله ناموفق بود، مسیر اصلاح، بازگشت یا جایگزین را در شرح همان مرحله مشخص کن.\n10. در پایان، روش ارزیابی کل راهبرد و معیار تشخیص موفقیت، موفقیت نسبی یا شکست را روشن کن.\n11. مراحل را متناسب با مسئله طراحی کن؛ از مراحل کلیشه‌ای و تکراری یا اقدام‌های غیرضروری پرهیز کن.\n\nقالب خروجی الزامی:\nفقط یک JSON معتبر مطابق ساختار زیر تولید کن. هیچ توضیح، مقدمه، نتیجه‌گیری، Markdown یا کدبلاک خارج از JSON ننویس.\n\n{\n  \"format\": \"strategy-notebook-v1\",\n  \"name\": \"عنوان کوتاه و روشن راهبرد\",\n  \"category\": \"دسته‌بندی مناسب\",\n  \"description\": \"شرح کوتاه راهبرد\",\n  \"goal\": \"هدف نهایی و نتیجه مورد انتظار\",\n  \"criteria\": \"معیار کلی موفقیت راهبرد\",\n  \"steps\": [\n    [\n      \"عنوان مرحله\",\n      \"شرح اقدامات؛ شامل اقدام‌ها، معیار تکمیل، شواهد، ریسک و شرط عبور یا مسیر اصلاح\",\n      \"خروجی مورد انتظار و قابل بررسی\"\n    ]\n  ]\n}\n\nقواعد سخت‌گیرانه JSON:\n- کلیدها دقیقاً همین نام‌ها و با همین حروف باشند.\n- مقدار format دقیقاً \"strategy-notebook-v1\" باشد.\n- مقدار steps یک آرایه از آرایه‌ها باشد؛ هر مرحله دقیقاً سه رشته متنی داشته باشد.\n- تعداد مراحل ${$('steps').value}.\n- همه رشته‌ها با کوتیشن دوتایی JSON نوشته شوند.\n- کاراکترهای نقل‌قول و خط جدید داخل رشته‌ها را طبق قواعد JSON escape کن.\n- هیچ کامنتی در JSON قرار نده.\n- مطمئن شو خروجی با JSON.parse قابل‌خواندن است.\n- قبل از ارائه، ساختار JSON را از نظر نحوی و کامل بودن کلیدها بررسی کن.\n- اگر اطلاعاتی موجود نیست، آن را به‌عنوان مجهول یا فرض صریح بیان کن، نه واقعیت قطعی.`;\n $('output').value=prompt;\n $('status').textContent='پرامپت ساخته شد. می‌توانید آن را کپی کنید.';\n}\n$('build').addEventListener('click',buildPrompt);\n$('copy').addEventListener('click',async()=>{\n const t=$('output').value;if(!t){$('status').textContent='ابتدا پرامپت را بسازید.';return;}\n try{await navigator.clipboard.writeText(t);$('status').textContent='پرامپت کپی شد.';}\n catch(e){$('output').focus();$('output').select();try{document.execCommand('copy');$('status').textContent='متن انتخاب‌شده کپی شد.';}catch(_){$('status').textContent='کپی خودکار ممکن نشد؛ متن را دستی کپی کنید.';}}\n});\n$('download').addEventListener('click',()=>{\n const t=$('output').value;if(!t){$('status').textContent='ابتدا پرامپت را بسازید.';return;}\n const blob=new Blob([t],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');\n a.href=url;a.download='rahbord-prompt.txt';a.click();URL.revokeObjectURL(url);$('status').textContent='فایل متنی آماده شد.';\n});\n$('reset').addEventListener('click',()=>{\n ['topic','goal','audience','context','constraints','success'].forEach(id=>$(id).value='');\n $('research').selectedIndex=0;$('steps').selectedIndex=0;$('style').selectedIndex=0;$('output').value='';$('status').textContent='فرم پاک شد.';\n});\n<\/script>\n\n</body>\n</html>";
+aiFrame.addEventListener('load',()=>{try{const d=aiFrame.contentDocument;const resize=()=>{aiFrame.style.height=Math.max(950,d.documentElement.scrollHeight,d.body.scrollHeight)+'px'};resize();d.getElementById('build')?.addEventListener('click',()=>setTimeout(resize,50));d.getElementById('reset')?.addEventListener('click',()=>setTimeout(resize,50));}catch(e){}});
+function templates(type){
+ const common={software:{name:'چرخه توسعه نرم‌افزار',category:'مهندسی نرم‌افزار',description:'از شناخت نیاز تا تحویل، پایش و بهبود محصول.',goal:'تحویل محصولی قابل استفاده، امن و آزموده‌شده که نیازهای تعریف‌شده را برآورده کند.',criteria:'معیارهای پذیرش برآورده شده، آزمون‌ها موفق، مستندات و تحویل انجام شده باشد.',steps:[
+ ['شناخت مسئله و ذی‌نفعان','مسئله، کاربران، زمینه استفاده و ارزش مورد انتظار را روشن کنید.','شرح مسئله و فهرست ذی‌نفعان'],
+ ['تحلیل نیازمندی‌ها','نیازهای کارکردی، کیفیتی، محدودیت‌ها و معیارهای پذیرش را مشخص کنید.','سند نیازمندی‌ها و معیارهای پذیرش'],
+ ['طراحی راه‌حل و معماری','معماری، داده‌ها، رابط کاربری، امنیت و ریسک‌ها را طراحی کنید.','طرح فنی و نمونه اولیه'],
+ ['برنامه‌ریزی و پیاده‌سازی','کار را به وظایف کوچک تقسیم و پیاده‌سازی را با کنترل نسخه انجام دهید.','نسخه قابل اجرا و تغییرات ثبت‌شده'],
+ ['آزمون و تضمین کیفیت','آزمون واحد، یکپارچه، کاربردپذیری، امنیت و کارایی را اجرا کنید.','گزارش آزمون و فهرست عیب‌های رفع‌شده'],
+ ['استقرار و تحویل','نسخه را در محیط هدف منتشر و راهنمای استفاده و پشتیبان‌گیری را آماده کنید.','نسخه تحویل‌شده و مستندات'],
+ ['پایش و نگهداری','بازخورد، خطاها و شاخص‌ها را بررسی و برای نسخه بعدی اولویت‌بندی کنید.','گزارش پایش و برنامه بهبود']
+ ]},
+ problem:{name:'حل مسئله عمومی',category:'حل مسئله',description:'رویکردی مرحله‌ای برای فهم مسئله، انتخاب راه‌حل و سنجش نتیجه.',goal:'حل پایدار مسئله با کمترین پیامد ناخواسته و منابع متناسب.',criteria:'شاخص‌های از پیش تعیین‌شده بهبود یافته و پیامدهای جانبی بررسی شده باشند.',steps:[
+ ['تعریف دقیق مسئله','مشاهده را از تفسیر جدا کنید؛ دامنه، زمان و افراد درگیر را روشن کنید.','صورت‌بندی روشن مسئله'],
+ ['جمع‌آوری شواهد','داده‌های قابل اعتماد، نمونه‌ها و دیدگاه‌های مرتبط را گردآوری کنید.','فهرست شواهد و خلأهای اطلاعاتی'],
+ ['تحلیل علت‌های ریشه‌ای','چند توضیح رقیب بسازید و شواهد موافق و مخالف هرکدام را بسنجید.','علت‌های محتمل و میزان اطمینان'],
+ ['تولید گزینه‌ها','راه‌حل‌های متفاوت و پیامدهای کوتاه‌مدت و بلندمدت را فهرست کنید.','گزینه‌ها و معیارهای انتخاب'],
+ ['آزمایش راه‌حل','در مقیاس کوچک و با شاخص روشن، گزینه منتخب را بیازمایید.','نتایج آزمایش و داده‌ها'],
+ ['ارزیابی و تصمیم','نتیجه را با خط پایه و معیار موفقیت مقایسه کنید؛ ادامه، اصلاح یا توقف.','تصمیم مستند'],
+ ['استانداردسازی و یادگیری','روش موفق را ثبت کنید و شرایطی را که در آن جواب نمی‌دهد بنویسید.','نسخه نهایی راهبرد و درس‌آموخته‌ها']
+ ]},
+ research:{name:'پژوهش و بررسی فرضیه',category:'پژوهش',description:'برای پرسش‌هایی که پاسخ آن‌ها نیازمند شواهد و آزمون فرضیه است.',goal:'رسیدن به نتیجه‌ای مستدل، قابل بازبینی و متناسب با کیفیت شواهد.',criteria:'روش، داده، محدودیت‌ها و شواهد مخالف مستند باشند و نتیجه از داده فراتر نرود.',steps:[
+ ['طرح پرسش پژوهش','پرسش را دقیق، محدود و قابل بررسی تعریف کنید.','پرسش و دامنه پژوهش'],
+ ['مرور منابع','منابع معتبر و دیدگاه‌های متفاوت را جستجو و کیفیت آن‌ها را ارزیابی کنید.','نقشه منابع و شکاف دانشی'],
+ ['ساخت فرضیه‌ها','فرضیه اصلی، فرضیه‌های رقیب و شواهد ابطال‌کننده را تعیین کنید.','فرضیه‌های آزمون‌پذیر'],
+ ['طراحی روش','متغیرها، نمونه، ابزار، روش تحلیل و محدودیت‌ها را مشخص کنید.','پروتکل پژوهش'],
+ ['گردآوری و تحلیل','داده‌ها را با روش شفاف گردآوری و تحلیل کنید.','داده و نتایج تحلیل'],
+ ['نقد و بازبینی','سوگیری‌ها، عدم قطعیت و توضیح‌های جایگزین را بررسی کنید.','گزارش نقد و محدودیت‌ها'],
+ ['نتیجه‌گیری و انتشار','نتیجه را متناسب با شواهد بیان و مسیر پژوهش بعدی را مشخص کنید.','گزارش نهایی مستند']
+ ]}};
+ return common[type];
+}
+function addTemplate(type){let t=templates(type);if(!t)return;let s={id:uid(),...t,created:Date.now(),updated:Date.now()};data.strategies.unshift(s);persist();toast('الگو به کتابخانه اضافه شد');showView('library')}
+function newStrategy(){editingId=null;openEditor({name:'',category:'شخصی',description:'',goal:'',criteria:'',steps:[['تعریف مسئله','',''],['طراحی رویکرد','',''],['اقدام و اجرا','',''],['ارزیابی نتیجه','','']]})}
+function editStrategy(id){let s=data.strategies.find(x=>x.id===id);if(s){editingId=id;openEditor(JSON.parse(JSON.stringify(s)))}}
+function editCurrentStrategy(){let r=data.runs.find(x=>x.id===currentRunId);if(r)editStrategy(r.strategyId)}
+function openEditor(s){
+ let steps=s.steps||[];
+ document.getElementById('modalRoot').innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>${editingId?'ویرایش راهبرد':'ساخت راهبرد جدید'}</h2><button class="close" onclick="closeModal()">×</button></div>
+ <div class="editor">
+ <div class="field"><label>نام راهبرد *</label><input id="fName" value="${esc(s.name)}" placeholder="مثلاً یادگیری یک مهارت جدید"></div>
+ <div class="field"><label>دسته‌بندی</label><input id="fCategory" value="${esc(s.category||'شخصی')}"></div>
+ <div class="field full"><label>توضیح کوتاه</label><textarea id="fDesc">${esc(s.description||'')}</textarea></div>
+ <div class="field full"><label>هدف نهایی</label><textarea id="fGoal">${esc(s.goal||'')}</textarea></div>
+ <div class="field full"><label>معیار موفقیت (از کجا بفهمیم موفق شده‌ایم؟)</label><textarea id="fCriteria">${esc(s.criteria||'')}</textarea></div>
+ </div><div class="toolbar" style="margin-top:18px"><h3>مراحل راهبرد</h3><button class="btn small" onclick="addStepEditor()">＋ افزودن مرحله</button></div>
+ <div id="stepsEditor">${steps.map((st,i)=>stepEditorHTML(st,i)).join('')}</div>
+ <div class="actions"><button class="btn primary" onclick="saveStrategy()">ذخیره راهبرد</button><button class="btn" onclick="closeModal()">انصراف</button></div></div></div>`;
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stepEditorHTML(st,i){return `<div class="step-edit" data-step><div class="step-edit-top"><b>مرحله ${fa(i+1)}</b><button class="btn danger small" onclick="this.closest('[data-step]').remove();renumberSteps()">حذف</button></div><div class="field"><label>عنوان مرحله *</label><input class="st-title" value="${esc(st[0])}" placeholder="عنوان کوتاه و روشن"></div><div class="field"><label>شرح اقدام</label><textarea class="st-desc">${esc(st[1]||'')}</textarea></div><div class="field"><label>خروجی مورد انتظار</label><input class="st-output" value="${esc(st[2]||'')}" placeholder="چه چیزی باید در پایان این مرحله داشته باشیم؟"></div></div>`}
+function addStepEditor(){let c=document.getElementById('stepsEditor');c.insertAdjacentHTML('beforeend',stepEditorHTML(['','',''],c.children.length));renumberSteps()}
+function renumberSteps(){document.querySelectorAll('[data-step] .step-edit-top b').forEach((x,i)=>x.textContent='مرحله '+fa(i+1))}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+function saveStrategy(){
+ let name=document.getElementById('fName').value.trim(),steps=[...document.querySelectorAll('[data-step]')].map(x=>[x.querySelector('.st-title').value.trim(),x.querySelector('.st-desc').value.trim(),x.querySelector('.st-output').value.trim()]);
+ if(!name){toast('نام راهبرد را وارد کنید');return}if(!steps.length||steps.some(x=>!x[0])){toast('حداقل یک مرحله با عنوان لازم است');return}
+ let obj={name,category:document.getElementById('fCategory').value.trim()||'شخصی',description:document.getElementById('fDesc').value.trim(),goal:document.getElementById('fGoal').value.trim(),criteria:document.getElementById('fCriteria').value.trim(),steps,updated:Date.now()};
+ if(editingId){let old=data.strategies.find(x=>x.id===editingId);Object.assign(old,obj)}else data.strategies.unshift({id:uid(),created:Date.now(),...obj});
+ persist();closeModal();toast('راهبرد ذخیره شد');
+}
+function startRun(id){let s=data.strategies.find(x=>x.id===id);if(!s)return;let r={id:uid(),strategyId:id,strategySnapshot:JSON.parse(JSON.stringify(s)),started:Date.now(),status:'active',current:0,states:s.steps.map((_,i)=>i===0?'current':'pending'),notes:'',stepNotes:{},history:[]};data.runs.unshift(r);currentRunId=r.id;selectedStep=0;persist();showView('run')}
+function getRun(){return data.runs.find(x=>x.id===currentRunId)}
+function getStrategy(r){return r&&(r.strategySnapshot||data.strategies.find(s=>s.id===r.strategyId))}
+function renderRun(){
+ let r=getRun(),s=getStrategy(r);document.getElementById('runEmpty').classList.toggle('hidden',!!(r&&s));document.getElementById('runContent').classList.toggle('hidden',!(r&&s));if(!r||!s)return;
+ document.getElementById('runName').textContent=s.name;document.getElementById('runDescription').textContent=s.description||'بدون توضیح';document.getElementById('runNotes').value=r.notes||'';
+ let done=r.states.filter(x=>x==='done').length,percent=Math.round(done/s.steps.length*100);document.getElementById('progressLabel').textContent=fa(percent)+'٪';document.getElementById('runProgress').style.width=percent+'%';document.getElementById('runDone').textContent=fa(done);document.getElementById('runTotal').textContent=fa(s.steps.length);
+ document.getElementById('nodes').innerHTML=s.steps.map((st,i)=>`<div class="node-wrap"><button class="node ${r.states[i]} ${selectedStep===i?'current':''}" onclick="selectStep(${i})"><span class="node-circle">${r.states[i]==='done'?'✓':r.states[i]==='failed'?'!':r.states[i]==='review'?'↻':fa(i+1)}</span><span class="node-label">${esc(st[0])}</span></button>${i<s.steps.length-1?`<div class="connector ${['done','failed'].includes(r.states[i])?'done':''}"></div>`:''}</div>`).join('');
+ renderStepPanel();
+}
+function selectStep(i){selectedStep=i;let r=getRun();if(r){r.current=i;persistRunOnly()}renderRun()}
+function renderStepPanel(){
+ let r=getRun(),s=getStrategy(r);if(!r||!s)return;let i=selectedStep,st=s.steps[i],state=r.states[i];
+ let stateName={current:'مرحله جاری',pending:'در انتظار',done:'موفق',failed:'ناموفق',review:'نیازمند بازبینی'}[state];
+ document.getElementById('stepPanel').innerHTML=`<div class="step-meta"><span class="pill">مرحله ${fa(i+1)} از ${fa(s.steps.length)}</span><span class="pill">${stateName}</span></div><h3>${esc(st[0])}</h3><div class="desc">${esc(st[1]||'برای این مرحله توضیحی ثبت نشده است.')}</div><div style="margin-top:14px"><div class="smalltext">خروجی مورد انتظار</div><div style="font-size:13px;margin-top:4px">${esc(st[2]||'تعریف نشده')}</div></div>
+ <div class="field" style="margin-top:15px"><label>یادداشت و شواهد این مرحله</label><textarea id="stepNote" class="notearea" placeholder="چه کاری انجام شد؟ چه شواهدی به دست آمد؟">${esc(r.stepNotes?.[i]||'')}</textarea></div>
+ <div class="actions"><button class="btn primary" onclick="setStepState(${i},'done')">✓ انجام شد / موفق</button><button class="btn" onclick="setStepState(${i},'review')">↻ نیازمند بازبینی</button><button class="btn danger" onclick="setStepState(${i},'failed')">! ناموفق</button><button class="btn subtle" onclick="setStepState(${i},'pending')">بازنشانی وضعیت</button></div>
+ <div class="actions" style="justify-content:space-between"><button class="btn small" ${i===0?'disabled':''} onclick="selectStep(${i-1})">→ مرحله قبل</button><button class="btn small" ${i===s.steps.length-1?'disabled':''} onclick="selectStep(${i+1})">مرحله بعد ←</button></div>
+ ${i===s.steps.length-1?`<div class="actions"><button class="btn primary" onclick="finishRun()">ثبت پایان و ارزیابی اجرا</button></div>`:''}`;
+}
+function setStepState(i,state){let r=getRun();if(!r)return;r.stepNotes=r.stepNotes||{};let note=document.getElementById('stepNote');if(note)r.stepNotes[i]=note.value;r.states[i]=state;
+ let next=r.states.findIndex((x,j)=>j>i&&x==='pending');if(state==='done'&&next>=0){r.current=next;selectedStep=next}else{r.current=i;selectedStep=i}
+ r.history.push({at:Date.now(),step:i,state});if(r.states.every(x=>x==='done'))toast('همه مراحل موفق ثبت شده‌اند؛ ارزیابی نهایی را انجام دهید');persistRunOnly();renderRun()}
+function saveRunNotes(){let r=getRun();if(r){r.notes=document.getElementById('runNotes').value;persistRunOnly()}}
+function persistRunOnly(){if(storageLoadError){toast('ذخیره‌سازی متوقف است؛ ابتدا داده‌های قبلی را بازیابی کنید.');return}localStorage.setItem(KEY,JSON.stringify(data));renderHome();syncNativeRun()}
+function restartRun(){let r=getRun();if(!r)return;if(!confirm('اجرای تازه‌ای از همین راهبرد ساخته شود؟ سوابق اجرای قبلی حفظ خواهد شد.'))return;startRun(r.strategyId)}
+function finishRun(){let r=getRun();if(!r)return;let answer=prompt('ارزیابی نهایی: آیا هدف راهبرد محقق شد؟\n۱ = بله، ۲ = تا حدی، ۳ = خیر');if(answer===null)return;r.status='completed';r.finished=Date.now();r.evaluation=({'1':'موفق','2':'تا حدی موفق','3':'ناموفق'})[answer.trim()]||'ارزیابی ثبت‌نشده';persistRunOnly();toast('ارزیابی اجرا ثبت شد');showView('home')}
+function renderHome(){document.getElementById('statStrategies').textContent=fa(data.strategies.length);document.getElementById('statActive').textContent=fa(data.runs.filter(r=>r.status==='active').length);document.getElementById('statDone').textContent=fa(data.runs.filter(r=>r.status==='completed').length);
+ let items=data.strategies.slice(0,4);document.getElementById('recentList').innerHTML=items.length?items.map(strategyCard).join(''):'<div class="empty" style="grid-column:1/-1">هنوز راهبرد‌ای ندارید. از الگوهای آماده شروع کنید یا راهبرد خودتان را بسازید.</div>'}
+function strategyCard(s){let latest=data.runs.find(r=>r.strategyId===s.id&&r.status==='active'),done=latest?latest.states.filter(x=>x==='done').length:0,p=latest?Math.round(done/s.steps.length*100):0;return `<div class="strategy"><div class="strategy-head"><h3>${esc(s.name)}</h3><span class="tag">${esc(s.category||'عمومی')}</span></div><p>${esc(s.description||'بدون توضیح')}</p><div class="progress"><i style="width:${p}%"></i></div><div class="strategy-foot"><span>${fa(s.steps.length)} مرحله ${latest?' · اجرای فعال':''}</span><div class="actions" style="margin:0"><button class="btn small primary" onclick="startRun('${s.id}')">شروع اجرا</button><button class="btn small" onclick="editStrategy('${s.id}')">ویرایش</button></div></div></div>`}
+function renderLibrary(){let q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase(),arr=data.strategies.filter(s=>(s.name+' '+s.description+' '+s.category).toLowerCase().includes(q));document.getElementById('libraryList').innerHTML=arr.length?arr.map(s=>`${strategyCard(s)}<div class="strategy" style="display:flex;flex-direction:column;justify-content:center"><h3>مدیریت الگو</h3><p>این راهبرد را اجرا کنید، تکثیر کنید یا برای استفاده‌های بعدی نگه دارید.</p><div class="actions"><button class="btn small" onclick="duplicateStrategy('${s.id}')">تکثیر</button><button class="btn small" onclick="editStrategy('${s.id}')">ویرایش مراحل</button><button class="btn small danger" onclick="deleteStrategy('${s.id}')">حذف</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">موردی پیدا نشد. راهبرد جدید بسازید یا یک الگوی آماده اضافه کنید.</div>'}
+function duplicateStrategy(id){let s=data.strategies.find(x=>x.id===id);if(!s)return;let c=JSON.parse(JSON.stringify(s));c.id=uid();c.name+=' (نسخه جدید)';c.created=Date.now();c.updated=Date.now();data.strategies.unshift(c);persist();toast('راهبرد تکثیر شد')}
+function deleteStrategy(id){if(data.runs.some(r=>r.strategyId===id)){if(!confirm('برای این راهبرد سابقه اجرا وجود دارد. فقط الگو حذف می‌شود و سوابق اجرا باقی می‌مانند. ادامه؟'))return}else if(!confirm('این راهبرد حذف شود؟'))return;data.strategies=data.strategies.filter(s=>s.id!==id);persist();toast('راهبرد حذف شد')}
+function downloadBackupText(text,name,type='application/json'){
+ const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function exportData(){
+ if(storageLoadError){const raw=localStorage.getItem(KEY);if(raw===null){toast('داده خامی برای بازیابی وجود ندارد.');return}downloadBackupText(raw,'rahbord-notebook-recovery-raw.txt','text/plain;charset=utf-8');rawRecoveryExported=true;toast('نسخه خام داده خراب دانلود شد؛ آن را نگه دارید و سپس فایل پشتیبان معتبر را وارد کنید.');return}
+ downloadBackupText(JSON.stringify({...data,exportedAt:new Date().toISOString()},null,2),'rahbord-notebook-backup.json');backupExported=true;toast('فایل پشتیبان آماده شد؛ پیش از بازیابی آن را نگه دارید');
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let rd=new FileReader();rd.onload=()=>{
+  try{
+   let x=JSON.parse(rd.result);
+   if(!x||typeof x!=='object'||!Array.isArray(x.strategies)||!Array.isArray(x.runs))throw Error('ساختار فایل معتبر نیست');
+   if(storageLoadError&&!rawRecoveryExported)throw Error('ابتدا نسخه خام داده فعلی را دریافت و نگهداری کنید.');
+   if(!storageLoadError&&!backupExported)throw Error('ابتدا از اطلاعات فعلی خروجی پشتیبان بگیرید.');
+   if(!confirm('پس از بررسی و تهیه نسخه پشتیبان، اطلاعات فعلی با محتوای فایل جایگزین شود؟'))return;
+   const candidate={...x,strategies:x.strategies,runs:x.runs};
+   const currentRaw=localStorage.getItem(KEY);
+   if(currentRaw!==null){
+    const backupKey=KEY+'_preimport_'+Date.now();
+    localStorage.setItem(backupKey,currentRaw);
+    if(localStorage.getItem(backupKey)!==currentRaw)throw Error('تأیید نسخه پشتیبان محلی ناموفق بود؛ داده فعلی تغییر نکرد.');
+   }
+   localStorage.setItem(KEY,JSON.stringify(candidate));
+   data=candidate;storageLoadError=null;rawRecoveryExported=false;backupExported=false;
+   renderHome();renderLibrary();toast('بازیابی انجام شد');
+  }catch(err){toast(err.message==='ابتدا نسخه خام داده فعلی را دریافت و نگهداری کنید.'||err.message==='ابتدا از اطلاعات فعلی خروجی پشتیبان بگیرید.'||err.message==='تأیید نسخه پشتیبان محلی ناموفق بود؛ داده فعلی تغییر نکرد.'?err.message:'فایل پشتیبان معتبر نیست: '+(err.message||''))}
+  finally{e.target.value=''}
+ };
+ rd.readAsText(f);
+}
+function importButton(){document.getElementById('importFile').click()}
+
+// Theme persistence and native Android bridge
+const THEME_KEY='rahbord_theme_v1';
+function nativeBridge(){if(window.Capacitor?.Plugins?.RahbordNative)return window.Capacitor.Plugins.RahbordNative;if(window.Capacitor?.registerPlugin){try{return window.Capacitor.registerPlugin('RahbordNative')}catch(e){}}return null}
+let themeLoadError=null, themeStored={};
+function themeDefaults(){return {level:'balanced',mode:'system',accent:'teal',density:'comfortable'}}
+function readTheme(){
+ const raw=localStorage.getItem(THEME_KEY);
+ if(raw===null){themeLoadError=null;themeStored={};return themeDefaults()}
+ try{
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('ساختار پوسته معتبر نیست');
+  const allowed={level:['simple','balanced','pro'],mode:['dark','light','system'],accent:['teal','blue','violet','amber'],density:['comfortable','compact']};
+  for(const key of Object.keys(allowed)){
+   if(Object.prototype.hasOwnProperty.call(parsed,key)&&!allowed[key].includes(parsed[key]))throw new Error('مقدار نامعتبر برای '+key);
+  }
+  themeLoadError=null;themeStored=parsed;
+  return {...themeDefaults(),...parsed};
+ }catch(e){
+  themeLoadError=e;themeStored={};console.error('Theme data was not changed:',e);
+  return themeDefaults();
+ }
+}
+function applyTheme(){let t={level:document.getElementById('themeLevel').value,mode:document.getElementById('themeMode').value,accent:document.getElementById('themeAccent').value,density:document.getElementById('themeDensity').value};let mode=t.mode==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t.mode;document.body.dataset.themeLevel=t.level;document.body.dataset.themeMode=mode;document.body.dataset.accent=t.accent;document.body.dataset.themeDensity=t.density;try{let d=document.getElementById('aiPromptFrame').contentDocument;if(d&&d.body){d.body.style.setProperty('--bg',mode==='light'?'#f4f6fb':'#0b1220');d.body.style.setProperty('--card',mode==='light'?'#ffffff':'#111c2e');d.body.style.setProperty('--ink',mode==='light'?'#172033':'#edf3fb');d.body.style.setProperty('--muted',mode==='light'?'#64748b':'#9eacc1');d.body.style.setProperty('--line',mode==='light'?'#dbe2ee':'#27364e');d.body.style.setProperty('--soft',mode==='light'?'#edf2ff':'#20334e');}}catch(e){}return t}
+function saveTheme(){if(themeLoadError){toast('تنظیمات پوسته قبلی قابل‌خواندن نیست؛ برای جلوگیری از ازدست‌رفتن اطلاعات، ذخیره‌سازی و بازنشانی متوقف شد.');return}let t={...themeStored,...applyTheme()};localStorage.setItem(THEME_KEY,JSON.stringify(t));themeStored=t;toast('پوسته ذخیره شد')}
+function resetTheme(){if(themeLoadError){toast('تنظیمات پوسته قبلی قابل‌خواندن نیست؛ ابتدا از داده‌ها نسخه پشتیبان تهیه کنید.');return}localStorage.removeItem(THEME_KEY);themeStored={};loadThemeControls();toast('پوسته بازنشانی شد')}
+function loadThemeControls(){let t=readTheme();for(let k of ['level','mode','accent','density'])document.getElementById('theme'+k[0].toUpperCase()+k.slice(1)).value=t[k];applyTheme()}
+async function toggleFullscreen(enable){let n=nativeBridge();try{if(n){await n.setFullscreen({enabled:!!enable});toast(enable?'حالت تمام‌صفحه فعال شد':'حالت تمام‌صفحه غیرفعال شد')}else if(enable){await document.documentElement.requestFullscreen?.()}else if(document.fullscreenElement){await document.exitFullscreen()}else toast('تمام‌صفحه بومی فقط در نسخه اندروید فعال است')}catch(e){toast('تغییر حالت تمام‌صفحه انجام نشد: '+(e.message||''))}}
+function activeRunPayload(){let r=data.runs.find(x=>x.status==='active');if(!r)return null;let s=getStrategy(r);if(!s)return null;let done=r.states.filter(x=>x==='done').length;return {title:s.name,progress:Math.round(done/s.steps.length*100),step:s.steps[r.current||0]?.[0]||'مرحله جاری'}}
+function syncNativeRun(){let p=activeRunPayload();let n=nativeBridge();if(n&&localStorage.getItem('rahbord_overlay_enabled')==='1'){if(p)n.updateOverlay({title:p.title,progress:p.progress,step:p.step}).catch(()=>{});else n.stopOverlay().catch(()=>{})}}
+async function enableGlobalOverlay(){let n=nativeBridge();if(!n){document.getElementById('overlayStatus').textContent='این قابلیت فقط در APK اندروید پشتیبانی می‌شود.';return}let p=activeRunPayload();if(!p){document.getElementById('overlayStatus').textContent='ابتدا یک چرخه را شروع کنید.';return}try{let q=await n.requestOverlayPermission();if(q.granted){await n.startOverlay(p);localStorage.setItem('rahbord_overlay_enabled','1');document.getElementById('overlayStatus').textContent='پنجره شناور فعال شد.'}else document.getElementById('overlayStatus').textContent='برای ادامه، مجوز نمایش روی برنامه‌های دیگر را فعال کنید.'}catch(e){document.getElementById('overlayStatus').textContent='فعال‌سازی ناموفق: '+(e.message||'')}}
+async function disableGlobalOverlay(){localStorage.removeItem('rahbord_overlay_enabled');let n=nativeBridge();if(n)try{await n.stopOverlay()}catch(e){}document.getElementById('overlayStatus').textContent='پنجره شناور خاموش شد.'}
+async function scheduleReminder(){let n=nativeBridge();let title=document.getElementById('reminderTitle').value.trim()||'یادآوری دفترچه راهبرد',raw=document.getElementById('reminderAt').value,note=document.getElementById('reminderNote').value.trim();if(!raw){document.getElementById('reminderStatus').textContent='زمان یادآوری را مشخص کنید.';return}let at=new Date(raw).getTime();if(!Number.isFinite(at)||at<=Date.now()){document.getElementById('reminderStatus').textContent='زمان باید در آینده باشد.';return}if(!n){document.getElementById('reminderStatus').textContent='زمان‌بندی اعلان بومی در APK اندروید در دسترس است.';return}try{
+const permission = await n.requestNotificationPermission();
+if(!permission || permission.granted !== true){
+document.getElementById('reminderStatus').textContent='برای ارسال یادآوری، مجوز اعلان را فعال کنید.';
+return;
+}
+const r = await n.scheduleReminder({
+id:Math.floor(at/1000)%2000000000,
+title,
+body:note||'زمان پیگیری چرخه فرا رسیده است.',
+at
+});
+if(!r || r.scheduled !== true){
+throw new Error('سامانه ثبت یادآوری را تأیید نکرد.');
+}
+document.getElementById('reminderStatus').textContent='یادآوری ثبت شد.';
+}catch(e){
+document.getElementById('reminderStatus').textContent='ثبت یادآوری انجام نشد: '+(e.message||'');
+}}
+// Legacy wording migration preserves storage keys and user data.
+function migrateLegacyLabels(){/* Keep historical user-authored strategy names unchanged. */}
+document.addEventListener('DOMContentLoaded',()=>{});
+document.getElementById('aiPromptFrame').addEventListener('load',()=>applyTheme());
+loadThemeControls();
+
+renderHome();renderLibrary();
+syncNativeRun();
+</script>
+</body>
+</html>

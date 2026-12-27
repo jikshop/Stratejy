@@ -1,0 +1,4 @@
+Independent clean-room source snapshot.
+Original source: /data/data/com.termux/files/home/projects/daftarche_strategy_android
+No generated Android build, node_modules, Git metadata, keystore, secrets, temporary directories, or APKs copied.
+Reference files are not approved build configuration.

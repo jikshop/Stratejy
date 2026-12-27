@@ -1,0 +1,122 @@
+name: Android signed release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cleanroom-release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rahbord-cleanroom-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Run source audit and prepare native project
+        run: npm run build:all
+
+      - name: Record build provenance
+        run: |
+          mkdir -p signing-output
+          git rev-parse HEAD > signing-output/source-commit.txt
+          npm ls --all --json > signing-output/npm-dependency-tree.json
+          test -s package-lock.json
+          cp package-lock.json signing-output/package-lock.generated.json
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build unsigned release APK
+        run: |
+          cd android
+          ./gradlew --no-daemon --stacktrace clean assembleRelease
+
+      - name: Sign and verify APK with previous release identity
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          set +x
+          umask 077
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+
+          KEYSTORE="$RUNNER_TEMP/rahbord-release.jks"
+          ALIGNED="$RUNNER_TEMP/rahbord-aligned.apk"
+          trap 'rm -f -- "$KEYSTORE" "$ALIGNED"' EXIT
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+
+          UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$UNSIGNED"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED" "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out signing-output/daftarche-rahbord-v1.5.0.apk \
+            "$ALIGNED"
+
+          "$BUILD_TOOLS/zipalign" -c -v 4 signing-output/daftarche-rahbord-v1.5.0.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs \
+            signing-output/daftarche-rahbord-v1.5.0.apk \
+            > signing-output/signature-report.txt
+
+          ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest/ {gsub(":", "", $2); print tolower($2); exit}' signing-output/signature-report.txt)"
+          EXPECTED="a2f9a64d3e8ce22d169cfff3db3073ac24938033cadf6873813caf6e0716e43d"
+          if [[ -z "$ACTUAL" || "$ACTUAL" != "$EXPECTED" ]]; then
+            echo "ERROR: Release certificate fingerprint mismatch or unavailable. APK will not be accepted."
+            exit 31
+          fi
+
+          "$BUILD_TOOLS/aapt" dump badging signing-output/daftarche-rahbord-v1.5.0.apk \
+            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='3' versionName='1.5.0'"
+          (cd signing-output && sha256sum daftarche-rahbord-v1.5.0.apk \
+            | tee SHA256SUMS.txt)
+
+      - name: Upload verified signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftarche-rahbord-v1.5.0-signed
+          path: signing-output/
+          if-no-files-found: error
+          retention-days: 30

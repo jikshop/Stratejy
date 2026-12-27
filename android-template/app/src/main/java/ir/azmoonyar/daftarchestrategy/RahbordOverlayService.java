@@ -1,0 +1,425 @@
+package ir.azmoonyar.daftarchestrategy;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.IBinder;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+public class RahbordOverlayService extends Service {
+
+    public static final String ACTION_SHOW = "rahbord.SHOW";
+    public static final String ACTION_UPDATE = "rahbord.UPDATE";
+
+    private static final String CHANNEL = "rahbord_overlay";
+    private static final int NOTIFICATION_ID = 7301;
+
+    private WindowManager wm;
+    private View bubble;
+    private View panel;
+    private WindowManager.LayoutParams bubbleParams;
+
+    private String title = "چرخه فعال";
+    private String step = "مرحله جاری";
+    private int progress = 0;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        createChannel();
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null) {
+            title = intent.getStringExtra("title") != null
+                    ? intent.getStringExtra("title") : title;
+            step = intent.getStringExtra("step") != null
+                    ? intent.getStringExtra("step") : step;
+            progress = Math.max(0,
+                    Math.min(100, intent.getIntExtra("progress", progress)));
+        }
+
+        try {
+            Notification notification = buildForeground();
+
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(
+                        NOTIFICATION_ID,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                );
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+        } catch (Exception e) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
+        if (bubble == null) {
+            showBubble();
+        }
+        if (ACTION_UPDATE.equals(intent != null ? intent.getAction() : null)) {
+            refreshOverlay();
+        }
+
+        return START_STICKY;
+    }
+
+    private void createChannel() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager manager =
+                    getSystemService(NotificationManager.class);
+
+            if (manager != null) {
+                NotificationChannel channel = new NotificationChannel(
+                        CHANNEL,
+                        "همراه شناور راهبرد",
+                        NotificationManager.IMPORTANCE_LOW
+                );
+                channel.setDescription(
+                        "اعلان دائمی سرویس پنجره شناور دفترچه راهبرد"
+                );
+                manager.createNotificationChannel(channel);
+            }
+        }
+    }
+
+    private Notification buildForeground() {
+        Notification.Builder builder =
+                Build.VERSION.SDK_INT >= 26
+                        ? new Notification.Builder(this, CHANNEL)
+                        : new Notification.Builder(this);
+
+        Intent launch =
+                getPackageManager().getLaunchIntentForPackage(getPackageName());
+
+        if (launch != null) {
+            launch.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP
+            );
+
+            PendingIntent pendingIntent = PendingIntent.getActivity(
+                    this,
+                    7301,
+                    launch,
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                            | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            builder.setContentIntent(pendingIntent);
+        }
+
+        return builder
+                .setSmallIcon(android.R.drawable.ic_menu_info_details)
+                .setContentTitle("همراه شناور دفترچه راهبرد")
+                .setContentText(title + " · " + progress + "٪")
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .build();
+    }
+
+    private GradientDrawable shape(int color, int radius) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        drawable.setStroke(dp(1), 0xff52708d);
+        return drawable;
+    }
+
+    private TextView text(String value, int size, int color) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        view.setGravity(Gravity.CENTER);
+        view.setPadding(dp(12), dp(8), dp(12), dp(8));
+        return view;
+    }
+
+    private WindowManager.LayoutParams layout(
+            int width, int height, int gravity) {
+
+        int type = Build.VERSION.SDK_INT >= 26
+                ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                : WindowManager.LayoutParams.TYPE_PHONE;
+
+        WindowManager.LayoutParams params =
+                new WindowManager.LayoutParams(
+                        width,
+                        height,
+                        type,
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                        PixelFormat.TRANSLUCENT
+                );
+
+        params.gravity = gravity;
+        return params;
+    }
+
+    private void showBubble() {
+        if (wm == null || bubble != null) {
+            return;
+        }
+
+        TextView view = text("ر", 18, Color.WHITE);
+        view.setBackground(shape(0xff087e83, 60));
+
+        bubble = view;
+        bubbleParams = layout(
+                dp(54),
+                dp(54),
+                Gravity.TOP | Gravity.START
+        );
+
+        bubbleParams.x = dp(12);
+        bubbleParams.y = dp(220);
+
+        view.setOnClickListener(v -> togglePanel());
+
+        view.setOnTouchListener(new View.OnTouchListener() {
+            float startX, startY;
+            int originalX, originalY;
+            boolean moved;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        startX = event.getRawX();
+                        startY = event.getRawY();
+                        originalX = bubbleParams.x;
+                        originalY = bubbleParams.y;
+                        moved = false;
+                        return true;
+
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - startX;
+                        float dy = event.getRawY() - startY;
+
+                        if (Math.abs(dx) + Math.abs(dy) > dp(8)) {
+                            moved = true;
+                        }
+
+                        if (moved) {
+                            android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+                            wm.getDefaultDisplay().getMetrics(metrics);
+                            int maxX = Math.max(0, metrics.widthPixels - dp(54));
+                            int maxY = Math.max(0, metrics.heightPixels - dp(54));
+                            bubbleParams.x = Math.max(0, Math.min(maxX, originalX + (int) dx));
+                            bubbleParams.y = Math.max(0, Math.min(maxY, originalY + (int) dy));
+
+                            try {
+                                if (bubble != null) {
+                                    wm.updateViewLayout(bubble, bubbleParams);
+                                }
+                            } catch (Exception ignored) {
+                            }
+                        }
+                        return true;
+
+                    case MotionEvent.ACTION_UP:
+                        if (!moved) {
+                            v.performClick();
+                        }
+                        return true;
+
+                    case MotionEvent.ACTION_CANCEL:
+                        return true;
+                }
+                return true;
+            }
+        });
+
+        try {
+            wm.addView(bubble, bubbleParams);
+        } catch (Exception e) {
+            bubble = null;
+            bubbleParams = null;
+            stopSelf();
+        }
+    }
+
+    private void togglePanel() {
+        if (panel != null) {
+            removePanel();
+        } else {
+            showPanel();
+        }
+    }
+
+    private void showPanel() {
+        if (wm == null || panel != null || bubble == null) {
+            return;
+        }
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(12), dp(10), dp(12), dp(10));
+        box.setBackground(shape(0xff14243a, 18));
+
+        box.addView(text(title, 14, Color.WHITE));
+        box.addView(text("پیشرفت: " + progress + "٪", 12, 0xff75e1d2));
+        box.addView(text(step, 12, 0xffdce8f5));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+
+        TextView open = text("بازکردن", 11, Color.WHITE);
+        open.setBackground(shape(0xff176c72, 12));
+
+        TextView hide = text("مخفی", 11, Color.WHITE);
+        hide.setBackground(shape(0xff344b65, 12));
+
+        TextView close = text("خاموش", 11, 0xffffc6c6);
+        close.setBackground(shape(0xff54313a, 12));
+
+        row.addView(open, new LinearLayout.LayoutParams(
+                0, dp(42), 1
+        ));
+        row.addView(hide, new LinearLayout.LayoutParams(
+                0, dp(42), 1
+        ));
+        row.addView(close, new LinearLayout.LayoutParams(
+                0, dp(42), 1
+        ));
+
+        box.addView(row);
+
+        open.setOnClickListener(v -> openApplication());
+        hide.setOnClickListener(v -> removePanel());
+        close.setOnClickListener(v -> stopSelf());
+
+        WindowManager.LayoutParams params = layout(
+                dp(270),
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.START
+        );
+
+        params.x = dp(12);
+        params.y = bubbleParams != null
+                ? bubbleParams.y + dp(62)
+                : dp(280);
+
+        try {
+            wm.addView(box, params);
+            panel = box;
+        } catch (Exception e) {
+            panel = null;
+        }
+    }
+
+    private void openApplication() {
+        Intent launch =
+                getPackageManager().getLaunchIntentForPackage(getPackageName());
+
+        if (launch == null) {
+            return;
+        }
+
+        launch.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+        );
+
+        try {
+            startActivity(launch);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void refreshOverlay() {
+        if (bubble != null) {
+            ((TextView) bubble).setText("ر\n" + progress + "٪");
+        }
+
+        if (panel != null) {
+            removePanel();
+            showPanel();
+        }
+
+        NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+        if (manager != null) {
+            manager.notify(NOTIFICATION_ID, buildForeground());
+        }
+    }
+
+    private void removePanel() {
+        if (panel == null) {
+            return;
+        }
+
+        try {
+            wm.removeView(panel);
+        } catch (Exception ignored) {
+        }
+
+        panel = null;
+    }
+
+    private void removeBubble() {
+        if (bubble == null) {
+            return;
+        }
+
+        try {
+            wm.removeView(bubble);
+        } catch (Exception ignored) {
+        }
+
+        bubble = null;
+        bubbleParams = null;
+    }
+
+    private int dp(int value) {
+        return (int) (
+                value * getResources().getDisplayMetrics().density + 0.5f
+        );
+    }
+
+    @Override
+    public void onDestroy() {
+        removePanel();
+        removeBubble();
+
+        if (Build.VERSION.SDK_INT >= 24) {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        } else {
+            stopForeground(true);
+        }
+
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

@@ -2,8 +2,11 @@
   "appId": "ir.azmoonyar.daftarchestrategy",
   "appName": "دفترچه راهبرد",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
   }
 }

@@ -1,200 +1,55 @@
-# دفترچه راهبرد — ساخت APK امضاشده با Termux و GitHub Actions
+# دفترچه راهبرد — Clean Room Android
 
-نسخه پایه برنامه: **1.4.0**  
-شناسه ثابت اندروید: `ir.azmoonyar.daftarchestrategy`  
-نام برنامه: `دفترچه راهبرد`
+این مخزن، بازسازی مستقل برنامه Android با حفظ شناسه انتشار و قرارداد داده نسخه قبلی است.
 
-این مخزن سورس برنامه و فایل‌های لازم برای ساخت APK را نگه می‌دارد. ساخت Release روی GitHub Actions انجام می‌شود؛ Termux برای استخراج، Git، ساخت کلید امضا و push استفاده می‌شود. نصب Android SDK روی گوشی لازم نیست.
+## مشخصات انتشار
+- Application ID: `ir.azmoonyar.daftarchestrategy`
+- Version name/code: `1.5.0` / `3`
+- Android min SDK: 23
+- Target/compile SDK: 35
+- Web origin: `https://localhost`
+- Capacitor: 7.6.11
 
-## مرحله صفر — موارد مهم پیش از شروع
+## اصول حفاظت از داده
+1. کلیدهای `strategy_notebook_v1`, `rahbord_theme_v1` و `rahbord_overlay_enabled` تغییر نمی‌کنند.
+2. مهاجرت واژگان در زمان شروع برنامه غیرفعال است؛ متن‌ها و نام‌های تاریخی کاربر تغییر داده نمی‌شوند.
+3. اگر JSON اصلی خراب یا ساختار ریشه نامعتبر باشد، برنامه آن را خالی‌سازی یا بازنویسی نمی‌کند و ذخیره‌سازی داده‌های راهبرد را متوقف می‌کند.
+4. `migration/audit.js` فقط‌خواندنی است و با `npm test` آزموده می‌شود.
+5. نسخه قبلی و فایل‌های امضای خصوصی نباید حذف یا جایگزین شوند.
 
-- یک حساب GitHub لازم است.
-- این راهنما فرض می‌کند فایل ZIP را در پوشه Download گوشی ذخیره کرده‌اید.
-- کلید امضای برنامه (keystore) بسیار مهم است. آن را در مخزن Git، فایل ZIP عمومی یا چت ارسال نکنید.
-- از فایل `daftarche-release.jks` دو نسخه پشتیبان رمزگذاری‌شده و امن تهیه کنید. از دست رفتن کلید می‌تواند امکان به‌روزرسانی نصب فعلی را از بین ببرد.
-- هر نسخه بعدی باید همان `appId` و همان keystore را حفظ کند. `versionCode` در هر اجرای GitHub Actions افزایش می‌یابد.
-
-## مرحله ۱ — آماده‌سازی Termux
-
-Termux را از منبع معتبر آن نصب و باز کنید. سپس اجرا کنید:
-
-```bash
-termux-setup-storage
-pkg update -y && pkg upgrade -y
-pkg install git gh unzip openjdk-21 -y
-```
-
-اگر نصب `openjdk-21` در مخزن شما در دسترس نبود، فهرست بسته‌های Java را با `pkg search openjdk` بررسی کنید و نسخه موجود را نصب کنید.
-
-بررسی ابزارها:
+## ساخت پروژه Android
+پیش‌نیاز: Node.js 22، npm، JDK 21 و Android SDK 35.
 
 ```bash
-git --version
-gh --version
-unzip -v | head -n 2
-keytool -help | head -n 2
+npm install --no-audit --no-fund
+npm test
+bash scripts/check-project.sh
+npm run prepare:android
+cd android
+./gradlew --no-daemon assembleDebug
 ```
 
-## مرحله ۲ — استخراج بسته
+اسکریپت آماده‌سازی فقط در محیط پاک اجرا می‌شود و اگر `www/` یا `android/` از قبل وجود داشته باشد، بدون حذف یا بازنویسی متوقف می‌شود. سپس پروژه Capacitor را ایجاد و منابع بومی کنترل‌شده را همگام می‌سازد. قالب Gradle نیز فایل تولیدشده `capacitor.build.gradle` را اعمال می‌کند.
 
-نام فایل ZIP را مطابق نام واقعی دانلودشده تنظیم کنید:
+## ساخت Release امضاشده
+Workflow در `.github/workflows/android-signed-release.yml` فقط با `workflow_dispatch` یا push به شاخه `cleanroom-release` اجرا می‌شود. چهار GitHub Secret زیر لازم‌اند:
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
 
-```bash
-mkdir -p ~/projects
-cd ~/projects
-unzip ~/storage/downloads/daftarche_strategy_android_termux_release_v1_3_0.zip
-cd daftarche_strategy_android
-```
+پس از امضا، Workflow اثرانگشت SHA-256 گواهی را با گواهی نسخه 1.4.0 مقایسه می‌کند. در صورت اختلاف، انتشار artifact متوقف می‌شود. Workflow به‌صورت خودکار GitHub Release منتشر نمی‌کند.
 
-بررسی ساختار و فایل‌های مهم:
+برای ارسال امن سورس، ایجاد شاخه مستقل، اجرای دو مرحله‌ای CI (ساخت lockfile واقعی و سپس بیلد با `npm ci`) و دانلود APK نهایی، اسکریپت `scripts/push-cleanroom-branch.sh` در Termux اجرا می‌شود. این اسکریپت اگر شاخه از قبل وجود داشته باشد متوقف می‌شود؛ `main` را تغییر نمی‌دهد، Force Push نمی‌کند، GitHub Release نمی‌سازد و APK را نصب نمی‌کند.
 
-```bash
-ls -la
-ls -la www
-cat capacitor.config.json
-cat package.json
-```
+Fingerprint مورد انتظار:
+`a2f9a64d3e8ce22d169cfff3db3073ac24938033cadf6873813caf6e0716e43d`
 
-مقادیر مورد انتظار:
+## نکته مهم درباره مجوز پنجره شناور
+سرویس از foreground service نوع `specialUse` استفاده می‌کند. این تنظیم فنی به‌تنهایی به معنی تأیید سیاست‌های Google Play نیست؛ توزیع از Play Store نیازمند بررسی سیاست روز و توجیه کاربرد است.
 
-- `appId`: `ir.azmoonyar.daftarchestrategy`
-- `webDir`: `www`
-- فایل اصلی: `www/index.html`
-- Workflow: `.github/workflows/android-release.yml`
-
-## مرحله ۳ — ورود امن به GitHub
-
-```bash
-gh auth login
-```
-
-گزینه‌های پیشنهادی: `GitHub.com`، سپس `HTTPS` و ورود از طریق مرورگر. رمز عبور یا توکن را در گفتگو ارسال نکنید.
-
-پس از ورود:
-
-```bash
-gh auth status
-```
-
-## مرحله ۴ — ساخت مخزن و push اولیه
-
-اگر هنوز مخزن را نساخته‌اید، این دستورات را از پوشه اصلی پروژه اجرا کنید:
-
-```bash
-git init
-git branch -M main
-git add .
-git status
-git commit -m "Prepare Android APK release v1.4.0"
-gh repo create daftarche-strategy --public --source=. --remote=origin --push
-```
-
-اگر مخزن از قبل وجود دارد، به‌جای دستور `gh repo create` آدرس همان مخزن را با `git remote add origin https://github.com/USERNAME/daftarche-strategy.git` ثبت کنید و سپس `git push -u origin main` بزنید. اگر `origin` از قبل وجود دارد، آن را دوباره اضافه نکنید.
-
-**توجه حریم خصوصی:** مخزن Public یعنی سورس برنامه برای عموم قابل مشاهده است. هیچ keystore یا رمز امضایی نباید داخل آن باشد. فایل‌های `*.jks` و `*.keystore` در `.gitignore` قرار دارند، اما قبل از push همچنان خروجی `git status` را بررسی کنید.
-
-## مرحله ۵ — ساخت کلید اختصاصی امضای APK در Termux
-
-این کار را فقط یک بار انجام دهید. از پوشه‌ای خارج از پروژه استفاده کنید:
-
-```bash
-mkdir -p ~/private-signing
-chmod 700 ~/private-signing
-cd ~/private-signing
-keytool -genkeypair -v -keystore daftarche-release.jks -storetype JKS -alias daftarche -keyalg RSA -keysize 2048 -validity 10000
-```
-
-برای رمزها، مقادیر قوی و یکتا انتخاب کنید. رمزها را در فایل متنی، مخزن یا چت قرار ندهید. اگر keytool پرسید رمز کلید با رمز keystore یکسان باشد، می‌توانید همان رمز را انتخاب کنید تا در تنظیمات GitHub ساده‌تر شود.
-
-مشخصات گواهی را بررسی کنید:
-
-```bash
-keytool -list -v -keystore daftarche-release.jks -alias daftarche
-```
-
-پشتیبان امن تهیه کنید. فایل keystore را در پوشه پروژه کپی نکنید.
-
-## مرحله ۶ — ثبت چهار GitHub Secret
-
-در صفحه مخزن به مسیر زیر بروید:
-
-`Settings → Secrets and variables → Actions → New repository secret`
-
-این چهار Secret را دقیقاً با همین نام بسازید:
-
-| نام Secret | مقدار |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | محتوای Base64 فایل keystore |
-| `ANDROID_KEY_ALIAS` | `daftarche` |
-| `ANDROID_KEYSTORE_PASSWORD` | رمز keystore |
-| `ANDROID_KEY_PASSWORD` | رمز کلید خصوصی |
-
-برای تولید مقدار Base64 در Termux:
-
-```bash
-base64 ~/private-signing/daftarche-release.jks | tr -d '\n'
-```
-
-خروجی طولانی را فقط در فیلد Secret اول GitHub وارد کنید. این مقدار را در مخزن یا چت منتشر نکنید. مقادیر سه Secret دیگر را نیز مستقیماً در GitHub ثبت کنید.
-
-## مرحله ۷ — ساخت Release امضاشده
-
-پس از ثبت هر چهار Secret، در Termux:
-
-```bash
-cd ~/projects/daftarche_strategy_android
-git tag v1.4.0
-git push origin v1.4.0
-```
-
-این push، workflow را اجرا می‌کند. در GitHub به تب `Actions` بروید و اجرای `Android Signed Release APK` را باز کنید.
-
-Workflow این کارها را انجام می‌دهد:
-
-1. نصب Node.js و Java در runner ابری GitHub.
-2. نصب وابستگی‌های Capacitor و ساخت پروژه Android.
-3. تنظیم `versionCode` یکتا و `versionName` مطابق tag.
-4. همگام‌سازی فایل‌های برنامه و ساخت APK نوع Release.
-5. امضای APK با keystore خصوصی شما.
-6. بررسی امضای APK با `apksigner`.
-7. بارگذاری APK در GitHub Actions و پیوست آن به Release.
-
-پس از موفقیت، به `Releases` بروید و فایل `daftarche-strategy-v1.4.0.apk` را دریافت کنید.
-
-## مرحله ۸ — نصب و آزمون روی گوشی
-
-1. APK را از Release دریافت کنید.
-2. اجازه نصب برنامه از منبعی که فایل را دریافت کرده‌اید فعال کنید.
-3. APK را نصب و برنامه را اجرا کنید.
-4. یک استراتژی آزمایشی بسازید، برنامه را ببندید و دوباره باز کنید؛ ماندگاری داده را بررسی کنید.
-5. حالت پرواز را فعال کنید و امکانات اصلی را آزمایش کنید.
-6. از داده‌های آزمایشی خروجی JSON بگیرید و بازیابی آن را نیز امتحان کنید.
-
-ذخیره‌سازی این نسخه محلی است. حذف برنامه یا پاک‌کردن داده‌های آن ممکن است اطلاعات را حذف کند؛ پشتیبان JSON بگیرید.
-
-## انتشار نسخه بعدی
-
-پس از اعمال تغییرات و push کد به `main`، شماره نسخه را افزایش دهید؛ سپس tag جدید بسازید. نمونه: `v1.3.1`. از همان چهار Secret و همان keystore استفاده کنید. workflow، `versionCode` جدید را از شماره اجرای GitHub تعیین می‌کند.
-
-## عیب‌یابی کوتاه
-
-- **workflow اجرا نشد:** بررسی کنید tag با `v` شروع شود و push کامل شده باشد.
-- **خطای Missing secret:** هر چهار نام Secret را با حروف دقیق بررسی کنید.
-- **خطای keystore/password:** alias و رمزها را با `keytool -list -v` بررسی کنید.
-- **نصب نسخه جدید روی قدیمی ناموفق است:** شناسه برنامه و کلید امضا باید ثابت بمانند؛ `versionCode` نسخه جدید باید بزرگ‌تر باشد.
-- **APK نصب نمی‌شود:** مطمئن شوید فایل از مرحله Release و نه artifact نامعتبر یا APK unsigned دریافت شده باشد.
-
-## منابع رسمی
-
-- Capacitor Android: https://capacitorjs.com/docs/android
-- Capacitor workflow: https://capacitorjs.com/docs/basics/workflow
-- GitHub Actions secrets: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
-- امضای APK: https://github.com/r0adkll/sign-android-release
-- Termux: https://termux.dev/
+## محدودیت ساخت در محیط فعلی
+این محیط، دسترسی مستقیم به GitHub Secrets، حساب کاربر یا Android SDK قابل اتکای انتشار ندارد. بنابراین سورس و CI را آماده می‌کند، اما APK امضاشده فقط پس از اجرای موفق Workflow در مخزن GitHub قابل تأیید است.
 
 
-## نسخه 1.4.0 – به‌روزرسانی از Termux
-
-این نسخه نام نمایشی برنامه را به «دفترچه راهبرد» تغییر می‌دهد و قابلیت همراه شناور داخل برنامه، حالت تمام‌صفحه، سه سطح پوسته و زمان‌بندی یادآوری را اضافه می‌کند. برای ساخت نسخه جدید، فایل‌های این بسته را روی پروژه قبلی استخراج کنید، تغییرات را commit و push کنید و تگ `v1.4.0` را منتشر کنید. کلید امضای قبلی و چهار GitHub Secret را حفظ کنید.
-
-**توجه:** شناور این نسخه داخل خود برنامه است و روی سایر برنامه‌های اندروید نمایش داده نمی‌شود. اعلان زمان‌بندی‌شده در APK با افزونه Local Notifications اجرا می‌شود؛ دریافت اعلان به مجوز اعلان سیستم و تنظیمات باتری دستگاه وابسته است.
+**قفل وابستگی‌ها در اولین اجرا:** چون محیط آماده‌سازی آفلاین به npm registry دسترسی نداشت، lockfile ساختگی در سورس قرار نگرفته است. اسکریپت Termux پس از بیلد bootstrap، `package-lock.json` واقعی تولیدشده در CI را به شاخه مستقل commit می‌کند و یک بیلد دوم با `npm ci` اجرا می‌کند. فقط APK بیلد دوم به‌عنوان خروجی نهایی دانلود می‌شود.
