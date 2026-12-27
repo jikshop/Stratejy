@@ -1,0 +1,92 @@
+name: Capacitor 8 Android Build Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capacitor8-smoke-test
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Create isolated Capacitor test project
+        run: |
+          mkdir -p /tmp/capacitor8-test/www
+          cd /tmp/capacitor8-test
+
+          echo '<!doctype html><html><body>Capacitor 8 test</body></html>' > www/index.html
+
+          cat > package.json <<'JSON'
+          {
+            "name": "rahbord-cap8-test",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "8.7.2",
+              "@capacitor/android": "8.7.2"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "8.7.2"
+            }
+          }
+          JSON
+
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "ir.azmoonyar.cap8test",
+            "appName": "Capacitor Test",
+            "webDir": "www"
+          }
+          JSON
+
+          npm install --no-audit --no-fund
+          npx cap add android
+
+      - name: Build debug APK
+        run: |
+          cd /tmp/capacitor8-test/android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK
+        run: |
+          APK="/tmp/capacitor8-test/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: capacitor-8-debug-test
+          path: /tmp/capacitor8-test/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
