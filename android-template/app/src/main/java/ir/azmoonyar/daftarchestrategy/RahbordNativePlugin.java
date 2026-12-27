@@ -13,6 +13,7 @@ import android.provider.Settings;
 import androidx.activity.result.ActivityResult;
 
 import com.getcapacitor.JSObject;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -243,6 +244,135 @@ public class RahbordNativePlugin extends Plugin {
     }
 
     // ---------- Notification permission ----------
+
+    @PluginMethod
+    public void listReminders(PluginCall call) {
+        JSArray reminders = new JSArray();
+        java.util.Map<String, ?> all = getContext().getSharedPreferences(
+                "rahbord_reminders", Context.MODE_PRIVATE).getAll();
+        for (java.util.Map.Entry<String, ?> entry : all.entrySet()) {
+            String key = entry.getKey();
+            if (key == null || !key.startsWith("r_")) continue;
+            if (!(entry.getValue() instanceof String)) {
+                call.reject("ساختار یکی از یادآورهای ذخیره‌شده ناشناخته است؛ پشتیبان‌گیری متوقف شد.");
+                return;
+            }
+            try {
+                int id = Integer.parseInt(key.substring(2));
+                org.json.JSONObject saved = new org.json.JSONObject((String) entry.getValue());
+                JSObject item = new JSObject();
+                item.put("id", id);
+                item.put("at", saved.optLong("at", 0L));
+                item.put("title", saved.optString("title", "یادآوری دفترچه راهبرد"));
+                item.put("body", saved.optString("body", "زمان پیگیری چرخه فرا رسیده است."));
+                reminders.put(item);
+            } catch (Exception error) {
+                call.reject("یکی از یادآورهای ذخیره‌شده قابل خواندن نیست؛ برای جلوگیری از حذف داده، پشتیبان‌گیری متوقف شد.", error);
+                return;
+            }
+        }
+        JSObject result = new JSObject();
+        result.put("reminders", reminders);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void restoreReminders(PluginCall call) {
+        org.json.JSONArray incoming = call.getArray("reminders");
+        if (incoming == null) {
+            call.reject("فهرست یادآورها معتبر نیست.");
+            return;
+        }
+        Context context = getContext();
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager == null) {
+            call.reject("سرویس زمان‌بندی یادآوری در دسترس نیست؛ اطلاعات تغییر نکرد.");
+            return;
+        }
+        java.util.Map<Integer, String> replacement = new java.util.LinkedHashMap<>();
+        try {
+            for (int i = 0; i < incoming.length(); i++) {
+                org.json.JSONObject item = incoming.getJSONObject(i);
+                int id = item.getInt("id");
+                long at = item.getLong("at");
+                if (id < 0 || at <= 0 || replacement.containsKey(id)) throw new IllegalArgumentException("شناسه یا زمان یادآوری نامعتبر است.");
+                org.json.JSONObject saved = new org.json.JSONObject();
+                saved.put("at", at);
+                saved.put("title", item.getString("title"));
+                saved.put("body", item.getString("body"));
+                replacement.put(id, saved.toString());
+            }
+        } catch (Exception invalid) {
+            call.reject("ساختار یکی از یادآورها معتبر نیست؛ اطلاعات تغییر نکرد.", invalid);
+            return;
+        }
+
+        android.content.SharedPreferences prefs = context.getSharedPreferences("rahbord_reminders", Context.MODE_PRIVATE);
+        java.util.Map<String, ?> all = prefs.getAll();
+        java.util.Map<String, String> previous = new java.util.LinkedHashMap<>();
+        for (java.util.Map.Entry<String, ?> entry : all.entrySet()) {
+            if (entry.getKey() != null && entry.getKey().startsWith("r_") && entry.getValue() instanceof String) {
+                previous.put(entry.getKey(), (String) entry.getValue());
+            }
+        }
+
+        // Persist the complete replacement in one synchronous preferences commit.
+        android.content.SharedPreferences.Editor editor = prefs.edit();
+        for (String key : previous.keySet()) editor.remove(key);
+        for (java.util.Map.Entry<Integer, String> entry : replacement.entrySet()) editor.putString("r_" + entry.getKey(), entry.getValue());
+        if (!editor.commit()) {
+            call.reject("ذخیره مجموعه یادآورها ناموفق بود؛ داده قبلی حفظ شد.");
+            return;
+        }
+
+        try {
+            for (java.util.Map.Entry<Integer, String> entry : replacement.entrySet()) {
+                org.json.JSONObject saved = new org.json.JSONObject(entry.getValue());
+                long at = saved.optLong("at", 0L);
+                if (at <= System.currentTimeMillis()) continue;
+                scheduleRestoredReminder(context, alarmManager, entry.getKey(), saved);
+            }
+        } catch (Exception scheduleError) {
+            android.content.SharedPreferences.Editor rollback = prefs.edit();
+            for (Integer id : replacement.keySet()) rollback.remove("r_" + id);
+            for (java.util.Map.Entry<String, String> entry : previous.entrySet()) rollback.putString(entry.getKey(), entry.getValue());
+            boolean restored = rollback.commit();
+            for (java.util.Map.Entry<String, String> entry : previous.entrySet()) {
+                try { int id = Integer.parseInt(entry.getKey().substring(2)); scheduleRestoredReminder(context, alarmManager, id, new org.json.JSONObject(entry.getValue())); } catch (Exception ignored) {}
+            }
+            for (Integer id : replacement.keySet()) if (!previous.containsKey("r_" + id)) cancelRestoredReminder(context, alarmManager, id);
+            call.reject(restored ? "زمان‌بندی یادآورها ناموفق بود؛ داده قبلی بازگردانده شد." : "زمان‌بندی و بازگردانی یادآورها کامل نشد؛ وضعیت نیازمند بررسی است.", scheduleError);
+            return;
+        }
+
+        for (String oldKey : previous.keySet()) {
+            try {
+                int oldId = Integer.parseInt(oldKey.substring(2));
+                if (!replacement.containsKey(oldId)) cancelRestoredReminder(context, alarmManager, oldId);
+            } catch (Exception ignored) {}
+        }
+        JSObject result = new JSObject();
+        result.put("restored", replacement.size());
+        call.resolve(result);
+    }
+
+    private void scheduleRestoredReminder(Context context, AlarmManager alarmManager, int id, org.json.JSONObject saved) {
+        Intent intent = new Intent(context, RahbordReminderReceiver.class);
+        intent.putExtra("title", saved.optString("title", "یادآوری دفترچه راهبرد"));
+        intent.putExtra("body", saved.optString("body", "زمان پیگیری چرخه فرا رسیده است."));
+        intent.putExtra("id", id);
+        PendingIntent pending = PendingIntent.getBroadcast(context, id, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long at = saved.optLong("at", 0L);
+        if (at > System.currentTimeMillis()) alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
+    }
+
+    private void cancelRestoredReminder(Context context, AlarmManager alarmManager, int id) {
+        Intent intent = new Intent(context, RahbordReminderReceiver.class);
+        PendingIntent pending = PendingIntent.getBroadcast(context, id, intent,
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pending != null) { alarmManager.cancel(pending); pending.cancel(); }
+    }
 
     @PluginMethod
     public void requestNotificationPermission(PluginCall call) {

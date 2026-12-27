@@ -1,12 +1,12 @@
 {
   "name": "daftarche-rahbord-android",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "description": "Daftarche Rahbord Android application",
   "scripts": {
     "prepare:android": "bash scripts/prepare-android.sh",
-    "test": "node tests/audit.test.js && node tests/theme-guard.test.js && node tests/native-safety.test.js && node tests/step-note-persistence.test.js && node tests/run-lifecycle.test.js && node tests/persistence-gateway.test.js",
-    "test:syntax": "node --check migration/audit.js && node --check tests/audit.test.js && node --check tests/theme-guard.test.js && node --check tests/native-safety.test.js && node --check tests/step-note-persistence.test.js && node --check tests/run-lifecycle.test.js && node --check tests/persistence-gateway.test.js",
+    "test": "node tests/audit.test.js && node tests/theme-guard.test.js && node tests/native-safety.test.js && node tests/step-note-persistence.test.js && node tests/run-lifecycle.test.js && node tests/persistence-gateway.test.js && node tests/backup-format.test.js",
+    "test:syntax": "node --check migration/audit.js && node --check tests/audit.test.js && node --check tests/theme-guard.test.js && node --check tests/native-safety.test.js && node --check tests/step-note-persistence.test.js && node --check tests/run-lifecycle.test.js && node --check tests/persistence-gateway.test.js && node --check tests/backup-format.test.js",
     "build:all": "bash scripts/build-all.sh"
   },
   "dependencies": {

@@ -94,3 +94,14 @@ A release is blocked until:
 - active and completed runs remain intact;
 - notes, history, and theme settings match;
 - backup export and restore are tested.
+
+
+## Backup format v2
+
+- Envelope: `format=daftarche-rahbord-backup`, `formatVersion=2`.
+- Sections: notebook, validated theme settings, floating-overlay flag, and Android reminder metadata when the native plugin is available.
+- Integrity: SHA-256 over canonical JSON with recursively sorted object keys; arrays retain their order.
+- Restore validates the complete notebook graph, theme values, reminder IDs/timestamps, and digest before replacing data.
+- A verified local snapshot of all affected web storage keys and existing reminder metadata is written before restore. Web keys are restored if any later step fails; the native reminder API uses a single preferences commit and attempts to restore prior alarms on scheduling failure.
+- Legacy flat JSON backups containing `strategies` and `runs` remain importable. Missing legacy `stepNotes`, `history`, and `notes` receive safe defaults; unknown fields are retained. Legacy restore does not overwrite theme or reminder settings.
+- Reminder restore is a replace operation only after explicit user confirmation. Expired reminders are retained as metadata but are not rescheduled.

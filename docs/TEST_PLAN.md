@@ -37,3 +37,14 @@
 11. آزمون Android 13+ مجوز اعلان و Android 14+ foreground special-use.
 
 هیچ انتشار عمومی قبل از موفقیت آزمون‌های دستی بالا تأیید نمی‌شود.
+
+
+## Backup v2 regression tests
+
+- Verify canonical SHA-256 generation is stable regardless of object key insertion order.
+- Validate notebook root and nested strategy/run relationships, unique IDs, step states, note indices, and active-run pointer.
+- Normalize optional fields in legacy backups without discarding unknown fields.
+- Validate theme values and reminder IDs/timestamps before mutation.
+- Verify that import creates and read-back verifies a pre-restore snapshot before changing any web storage key.
+- Verify Android reminder export/import through the native plugin, including rollback of previous reminder metadata and alarms on scheduling failure.
+- Manual device testing remains required for Android alarm delivery, external file handling, low-storage conditions, and restore after process death.

@@ -26,6 +26,9 @@ assert.ok(mainActivity.indexOf('registerPlugin(RahbordNativePlugin.class)') < ma
 assert.ok(plugin.includes('.commit()'), 'reminder metadata must be persisted synchronously before alarm registration');
 assert.ok(plugin.includes('catch (RuntimeException e)'), 'alarm registration failures must be reported and rolled back');
 assert.ok(plugin.includes('RahbordBootReceiver.restorePendingReminders(getContext(), false)'));
+assert.ok(plugin.includes('public void listReminders(PluginCall call)'), 'Android backup must export stored reminder metadata');
+assert.ok(plugin.includes('public void restoreReminders(PluginCall call)'), 'Android backup must restore reminder metadata');
+assert.ok(plugin.includes('boolean restored = rollback.commit()'), 'reminder restore must attempt transactional rollback on alarm failure');
 assert.ok(receiver.includes('manager.notify(id, builder.build());'));
 assert.ok(receiver.includes('removeSavedReminder(context, id);'));
 assert.ok(!/if\s*\([^)]*POST_NOTIFICATIONS[^)]*\)\s*\{[\s\S]{0,220}?removeSavedReminder/.test(receiver),
@@ -63,6 +66,7 @@ assert.ok(pushScript.includes('package-lock.generated.json'));
 assert.ok(updateScript.includes('git switch -c "$BRANCH" --track "origin/$BRANCH"'));
 assert.ok(updateScript.includes('git push origin "$BRANCH"'));
 assert.ok(updateScript.includes('git diff --cached --check'));
+assert.ok(updateScript.includes("lock.packages[''].version = pkg.version"), 'existing lockfile root metadata must match the new package version without dependency re-resolution');
 assert.ok(!/git push[^\n]*--force/.test(updateScript), 'update bridge must never force-push');
 assert.ok(updateScript.includes('PREVIOUS_RUN_ID'));
 assert.ok(updateScript.includes('package-lock.generated.json'));
@@ -71,7 +75,7 @@ assert.ok(buildScript.includes('npm ci --no-audit --no-fund'));
 assert.ok(buildScript.includes('npm install --no-audit --no-fund --package-lock=true'));
 assert.ok(buildScript.includes('package-lock.json'));
 assert.ok(workflow.includes('package-lock.generated.json'));
-assert.ok(workflow.includes('sha256sum daftarche-rahbord-v1.5.1.apk'));
+assert.ok(workflow.includes('sha256sum daftarche-rahbord-v1.5.2.apk'));
 assert.ok(pushScript.includes('sha256sum -c SHA256SUMS.txt'));
 assert.ok(pushScript.includes('Certificate SHA-256: $ACTUAL_CERT'));
 assert.ok(pushScript.includes('a2f9a64d3e8ce22d169cfff3db3073ac24938033cadf6873813caf6e0716e43d'));

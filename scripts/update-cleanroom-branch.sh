@@ -6,7 +6,7 @@ set -Eeuo pipefail
 REPO='jikshop/Stratejy'
 BRANCH='cleanroom-release'
 WORKFLOW='android-signed-release.yml'
-ARTIFACT='daftarche-rahbord-v1.5.1-signed'
+ARTIFACT='daftarche-rahbord-v1.5.2-signed'
 ARCHIVE_INPUT="${1:-}"
 
 if [[ -z "$ARCHIVE_INPUT" || ! -f "$ARCHIVE_INPUT" ]]; then
@@ -48,6 +48,23 @@ PREVIOUS_RUN_ID="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$
 # The archive is a source snapshot only; this script owns the destination .git.
 tar --exclude='./.git' --exclude='.git' --exclude='*/.git' \
   -xzf "$ARCHIVE" --strip-components=1 -C .
+# Keep lockfile root metadata aligned with package.json without changing the
+# resolved dependency graph. This allows npm ci to validate the existing lock.
+if [[ -s package-lock.json ]]; then
+  node <<'NODE'
+const fs = require('fs');
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+if (lock.name !== pkg.name || !lock.packages || !lock.packages['']) {
+  throw new Error('Existing package-lock.json has an unexpected root structure; refusing to rewrite it.');
+}
+lock.name = pkg.name;
+lock.version = pkg.version;
+lock.packages[''].name = pkg.name;
+lock.packages[''].version = pkg.version;
+fs.writeFileSync('package-lock.json', JSON.stringify(lock, null, 2) + '\n');
+NODE
+fi
 git add -A
 git diff --cached --check
 if git diff --cached --quiet; then
@@ -59,7 +76,7 @@ GH_LOGIN="$(gh api user --jq '.login')"
 GH_ID="$(gh api user --jq '.id')"
 git config user.name "$GH_LOGIN"
 git config user.email "${GH_ID}+${GH_LOGIN}@users.noreply.github.com"
-git commit -m 'Repair clean-room Android build source audit'
+git commit -m 'Add verified v2 backup and restore'
 git push origin "$BRANCH"
 
 wait_for_latest_run() {
@@ -125,7 +142,7 @@ DOWNLOAD_ROOT='/storage/emulated/0/Download'
   echo "ERROR: Android Downloads directory is not writable: $DOWNLOAD_ROOT" >&2
   exit 40
 }
-DOWNLOAD_DIR="$DOWNLOAD_ROOT/daftarche_rahbord_v1.5.1_signed_run_${FINAL_RUN_ID}"
+DOWNLOAD_DIR="$DOWNLOAD_ROOT/daftarche_rahbord_v1.5.2_signed_run_${FINAL_RUN_ID}"
 mkdir "$DOWNLOAD_DIR"
 gh run download "$FINAL_RUN_ID" --repo "$REPO" \
   --name "$ARTIFACT" --dir "$DOWNLOAD_DIR"

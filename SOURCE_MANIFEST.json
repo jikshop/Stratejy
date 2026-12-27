@@ -1,5 +1,15 @@
 [
   {
+    "path": "android-template/app/build.gradle",
+    "size": 1364,
+    "sha256": "dd69cc2e05d80a342d2803828f5cb9839e31f6e2d501218aaffb9587ee2b7186"
+  },
+  {
+    "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
+    "size": 17536,
+    "sha256": "09758f8c10b98937c028bad5af303afced5355a35dc6781cc068f60eaf668e9d"
+  },
+  {
     "path": "reference/README.md",
     "size": 5176,
     "sha256": "15a95a7f04d1a95dcb66eb56bb1af4ecae77e9613183f3fb14fb488ae5437058"
@@ -236,8 +246,8 @@
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 8654,
-    "sha256": "f39afcacf88cd91b9e7bcaa057695f854a9557c98613de49752ebdad6faa7c78"
+    "size": 17536,
+    "sha256": "09758f8c10b98937c028bad5af303afced5355a35dc6781cc068f60eaf668e9d"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordOverlayService.java",
@@ -276,8 +286,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 76566,
-    "sha256": "de3b67f0cb4072efed0c461e9610f424e792273c9a27537c8076f0491ee2b7e7"
+    "size": 88352,
+    "sha256": "dffc8fec0063b6fb84c08bb7130ac7987c53fa82936f6fd0c73ebc38f7f75084"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -292,12 +302,17 @@
   {
     "path": "source/web/sw.js",
     "size": 1147,
-    "sha256": "d55d9f75f55ba3ad127a5f14e7c371423e55f234dd04fc5072d4640bbf43db54"
+    "sha256": "f1a836f6e5acd25fe31f6e5517c3360188f78552e70d359cbc7c28d4d25c582e"
   },
   {
-    "path": "tests/step-note-persistence.test.js",
-    "size": 1785,
-    "sha256": "0076b03c0769efa66fce2314ee580d3f3d38157f50395ac9d878aee6a96cbefa"
+    "path": "tests/backup-format.test.js",
+    "size": 4221,
+    "sha256": "4b4ee44f87738730fa9596d0e7ff0b41ba7f13bffc16708280d5ed1741ef6497"
+  },
+  {
+    "path": "tests/persistence-gateway.test.js",
+    "size": 2231,
+    "sha256": "e5d190e87721ae0a81318071fda946be735fa9c8cd3f636d2ab558eb20c288da"
   },
   {
     "path": "tests/run-lifecycle.test.js",
@@ -305,8 +320,18 @@
     "sha256": "544ac106a8dd1719a78b5d5ffd74430b5c2b986bff0504a871125d49e13438f1"
   },
   {
-    "path": "tests/persistence-gateway.test.js",
-    "size": 2231,
-    "sha256": "e5d190e87721ae0a81318071fda946be735fa9c8cd3f636d2ab558eb20c288da"
+    "path": "tests/step-note-persistence.test.js",
+    "size": 1785,
+    "sha256": "0076b03c0769efa66fce2314ee580d3f3d38157f50395ac9d878aee6a96cbefa"
+  },
+  {
+    "path": "web/index.html",
+    "size": 88352,
+    "sha256": "dffc8fec0063b6fb84c08bb7130ac7987c53fa82936f6fd0c73ebc38f7f75084"
+  },
+  {
+    "path": "web/sw.js",
+    "size": 1147,
+    "sha256": "f1a836f6e5acd25fe31f6e5517c3360188f78552e70d359cbc7c28d4d25c582e"
   }
 ]
