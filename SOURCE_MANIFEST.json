@@ -6,13 +6,13 @@
   },
   {
     "path": "README.md",
-    "size": 7312,
-    "sha256": "0dec53b758ecfd478299d263569f9ce7ce4c28a42fd7729b2ba7853190637448"
+    "size": 7576,
+    "sha256": "4cc78ddd048d8af20e662dc3ffe65eff0cd04d6032c2325067673873a55d5367"
   },
   {
     "path": "android-template/app/build.gradle",
     "size": 1364,
-    "sha256": "92254aa6f804e868ca26de73c3eac5e60c23247aee78a4f22d4e46ce2cd49a62"
+    "sha256": "e0188704d0f29884a041a9015eaa6d1b6d707874e5911d7ccb4fb5277313ab8c"
   },
   {
     "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
@@ -22,7 +22,7 @@
   {
     "path": "docs/RELEASE_CHECKLIST.md",
     "size": 1658,
-    "sha256": "4d96b75ede3a6941fc686749545abdef3c56012bd7208a25d7b472975226f839"
+    "sha256": "6b63dc70df3d49f5363f467448abf9bf19896935c9ee2b0e9a24a530d100bf3b"
   },
   {
     "path": "docs/REVIEW_NOTES_1.5.4.md",
@@ -31,8 +31,8 @@
   },
   {
     "path": "package.json",
-    "size": 1212,
-    "sha256": "5d39074c2e56c0b86a7c1bfe59d9c4245e675fd7d4fea5b38868cdec605e2dfc"
+    "size": 1316,
+    "sha256": "c9181fef66492b490cda0d14aeada426bdf20c559e69645ac1748219973086e9"
   },
   {
     "path": "reference/README.md",
@@ -257,12 +257,12 @@
   {
     "path": "scripts/check-project.sh",
     "size": 2459,
-    "sha256": "2273a4c44f1005b7920343fb33860c4293d79f4d2dc81b993e10813c3e8abdc2"
+    "sha256": "a0de8ba1b37368194861061a631c37c58d58611f09f4bd37ea0b5b0162a02344"
   },
   {
     "path": "scripts/prepare-android.sh",
     "size": 3471,
-    "sha256": "b19d99bd35b49f06256cf6adedc4f4b38389a55ff85d92a6a9820af5b5a2dd0f"
+    "sha256": "553903c5a84e6e3c4fabd5eb5580b63fcb456282a0907bc48f33062788fbabc4"
   },
   {
     "path": "scripts/push-cleanroom-branch.sh",
@@ -271,8 +271,8 @@
   },
   {
     "path": "scripts/update-cleanroom-branch.sh",
-    "size": 7228,
-    "sha256": "2162b1bc49eff097069211e283189e6bec7f34b1d27d495578a59887105403ef"
+    "size": 7224,
+    "sha256": "fa8e9ec37820fb1871322e3edc0f36666c98ea2fb4c384b77f74c0a037a34d83"
   },
   {
     "path": "source/native-java/RahbordNativePlugin.java",
@@ -336,8 +336,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 94583,
-    "sha256": "4dad85bc8c56a484632e3ce6d1ff484fc6a698b5f82f1c1c1c10ce4f999b761e"
+    "size": 94925,
+    "sha256": "eaf61048945019b6d2c0cf7ce62cbc8639ebd0ffc4270d8b1d1a658f756d9ed9"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -385,14 +385,19 @@
     "sha256": "544ac106a8dd1719a78b5d5ffd74430b5c2b986bff0504a871125d49e13438f1"
   },
   {
+    "path": "tests/save-action-accessibility.test.js",
+    "size": 1229,
+    "sha256": "2e2b716532ae7db9bd287cead1bae7dbbc885cbec4c811980d48513fde23aa43"
+  },
+  {
     "path": "tests/step-note-persistence.test.js",
     "size": 1785,
     "sha256": "0076b03c0769efa66fce2314ee580d3f3d38157f50395ac9d878aee6a96cbefa"
   },
   {
     "path": "web/index.html",
-    "size": 94583,
-    "sha256": "4dad85bc8c56a484632e3ce6d1ff484fc6a698b5f82f1c1c1c10ce4f999b761e"
+    "size": 94925,
+    "sha256": "eaf61048945019b6d2c0cf7ce62cbc8639ebd0ffc4270d8b1d1a658f756d9ed9"
   },
   {
     "path": "web/sw.js",

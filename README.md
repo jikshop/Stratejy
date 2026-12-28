@@ -4,7 +4,7 @@
 
 ## مشخصات انتشار
 - Application ID: `ir.azmoonyar.daftarchestrategy`
-- Version name/code: `1.5.4` / `7`
+- Version name/code: `1.5.5` / `8`
 - Android min SDK: 23
 - Target/compile SDK: 35
 - Web origin: `https://localhost`
@@ -74,3 +74,7 @@ Fingerprint مورد انتظار:
 ## Backup export in 1.5.4
 
 Android backup export uses the system document picker and verifies the saved file by reading it back and checking SHA-256. This device behavior must be confirmed after installation.
+
+## Save action accessibility in 1.5.5
+
+The strategy editor now exposes a persistent save action in its sticky header as well as the existing bottom action, so users can save without scrolling through every field. Both actions use the same validated save routine.

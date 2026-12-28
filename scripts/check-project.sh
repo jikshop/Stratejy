@@ -46,7 +46,7 @@ checks={
  'permission grant restores reminders': 'RahbordBootReceiver.restorePendingReminders(getContext(), false)' in plugin,
  'Capacitor Gradle integration': "apply from: 'capacitor.build.gradle'" in gradle,
  'stable application ID': "applicationId 'ir.azmoonyar.daftarchestrategy'" in gradle,
- 'upgrade version code': 'versionCode 7' in gradle,
+ 'upgrade version code': 'versionCode 8' in gradle,
 }
 for name,ok in checks.items():
     print(('PASS' if ok else 'FAIL') + ': ' + name)

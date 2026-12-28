@@ -7,7 +7,7 @@
 - [ ] workflow با چهار Secret موجود اجرا شده است.
 - [ ] SHA-256 گواهی دقیقاً با گواهی انتشار 1.5.1 برابر است.
 - [ ] package id برابر `ir.azmoonyar.daftarchestrategy` است.
-- [ ] versionCode برابر 7 و versionName برابر 1.5.4 است.
+- [ ] versionCode برابر 8 و versionName برابر 1.5.5 است.
 - [ ] APK با موفقیت توسط apksigner بررسی شده است.
 - [ ] SHA-256 فایل APK با `SHA256SUMS.txt` تطبیق دارد.
 - [ ] نصب upgrade روی دستگاه واقعی بدون uninstall موفق است.

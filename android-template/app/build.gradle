@@ -8,8 +8,8 @@ android {
         applicationId 'ir.azmoonyar.daftarchestrategy'
         minSdk 23
         targetSdk 35
-        versionCode 7
-        versionName "1.5.4"
+        versionCode 8
+        versionName "1.5.5"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         aaptOptions {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
