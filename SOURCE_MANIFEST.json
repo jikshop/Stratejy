@@ -2,7 +2,7 @@
   {
     "path": ".github/workflows/android-signed-release.yml",
     "size": 4736,
-    "sha256": "52c0547fc06a5c839787a9f4610c0544f0d20ef26d609058d4a9c5853c635374"
+    "sha256": "ffa50fe38c546a28eec48ad60f8fbb9a7c7227e911c771a259bcf5ec61d315d6"
   },
   {
     "path": "README.md",
@@ -367,7 +367,7 @@
   {
     "path": "tests/native-safety.test.js",
     "size": 15651,
-    "sha256": "8ec76ae4e38843218d403748e34bb4b2dd15313e7db033164b179d776a4d393e"
+    "sha256": "6e8552aeb48f22086e677dfdc842ced0b40544de8e9b2ccd41282355f9c95a50"
   },
   {
     "path": "tests/persistence-gateway.test.js",
