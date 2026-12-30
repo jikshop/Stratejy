@@ -82,7 +82,7 @@ GH_LOGIN="$(gh api user --jq '.login')"
 GH_ID="$(gh api user --jq '.id')"
 git config user.name "$GH_LOGIN"
 git config user.email "${GH_ID}+${GH_LOGIN}@users.noreply.github.com"
-git commit -m "Make strategy save action always accessible (${VERSION})"
+git commit -m "Add Kanban workspace and release ${VERSION}"
 git push origin "$BRANCH"
 
 wait_for_latest_run() {

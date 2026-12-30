@@ -14,8 +14,8 @@ for (const relative of files) {
   assert.match(html, /function saveStrategy\(\)/, `${relative}: shared save routine exists`);
 }
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-assert.equal(pkg.version, '1.5.5');
+assert.equal(pkg.version, '1.7.0');
 const gradle = fs.readFileSync(path.join(root, 'android-template/app/build.gradle'), 'utf8');
-assert.match(gradle, /versionCode 8/);
-assert.match(gradle, /versionName "1\.5\.5"/);
+assert.match(gradle, /versionCode 11/);
+assert.match(gradle, /versionName "1\.7\.0"/);
 console.log('Save action accessibility tests passed.');

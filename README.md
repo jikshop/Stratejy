@@ -4,7 +4,7 @@
 
 ## مشخصات انتشار
 - Application ID: `ir.azmoonyar.daftarchestrategy`
-- Version name/code: `1.5.5` / `8`
+- Version name/code: `1.7.0` / `11`
 - Android min SDK: 23
 - Target/compile SDK: 35
 - Web origin: `https://localhost`
@@ -78,3 +78,18 @@ Android backup export uses the system document picker and verifies the saved fil
 ## Save action accessibility in 1.5.5
 
 The strategy editor now exposes a persistent save action in its sticky header as well as the existing bottom action, so users can save without scrolling through every field. Both actions use the same validated save routine.
+
+
+## Kanban workspace in 1.6.1
+
+The Kanban workspace supports multiple boards, editable columns, WIP warnings, cards with priority/due date/labels/checklists/notes, links to existing strategies, drag-and-drop on desktop, touch-friendly move controls, search/filter, and a compact status report. Kanban data is stored inside the existing `strategy_notebook_v1` notebook record, so the current verified persistence gateway and v2 backup integrity envelope cover it without introducing a new storage key. See `docs/KANBAN_FEATURES.md` for implemented scope and limitations.
+
+
+## Dashboard and Android home-screen widgets in 1.6.1
+
+The in-app dashboard has four configurable widget types: Kanban summary, due/overdue tasks, high-priority tasks, and column distribution. Widgets can be added, removed, reordered, and assigned to a board; their configuration is stored in the existing notebook record and included in backup/restore. The native Android home-screen widget shows the active board's last synchronized counts and up to three important tasks, opens the app when tapped, and refreshes after notebook commits and device/package restart. It uses a durable local snapshot and does not poll in the background.
+
+
+## Project workspaces in 1.7.0
+
+The independent Project Center provides offline, local workspaces using Trello-inspired boards and cards, Jira-inspired issues (Epic/Story/Task/Bug, story points, sprint and component), Scrum backlog/sprint workflow, and a classic staged-project template. These are local templates and do not connect to Trello Cloud or Jira Cloud. Project spaces and items are stored in the main notebook record and therefore travel with the existing backup/restore format.

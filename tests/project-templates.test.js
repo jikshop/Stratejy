@@ -1,0 +1,12 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('web/index.html','utf8');assert.strictEqual(fs.readFileSync('source/web/index.html','utf8'),html);
+for(const token of ['data-view="projects"','id="projectsView"','PROJECT_TEMPLATES','function createProjectSpace(','function openProjectItem(','function saveProjectItem(','id=\"projectItemTitle\"','function moveProjectItem(','function editProjectColumn(','function deleteProjectColumn(','function renderProjectWorkspace(','trello:','jira:','scrum:','classic:'])assert.ok(html.includes(token),'missing '+token);
+function extract(name){const start=html.indexOf(`function ${name}(`);assert.notStrictEqual(start,-1,name);let depth=0,opened=false,quote=null,escape=false;for(let i=html.indexOf('{',start);i<html.length;i++){const c=html[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote=null;continue}if(c==='"'||c==="'"||c==='`'){quote=c;continue}if(c==='{'){depth++;opened=true}else if(c==='}'&&opened&&--depth===0)return html.slice(start,i+1)}throw Error(name)}
+const ctx={Set,Array,Object,Number,String,Error,JSON};vm.runInNewContext(extract('validateNotebook')+';this.validateNotebook=validateNotebook',ctx);
+const base={strategies:[],runs:[],projectSpaces:[{id:'p1',name:'Trello test',template:'trello',columns:[{id:'c1',name:'To do'}],items:[{id:'i1',title:'Card',columnId:'c1',priority:'medium',labels:[],checklist:[{text:'task',done:false}]}]}]};
+assert.strictEqual(ctx.validateNotebook(base),true,'valid Trello workspace validates');
+const jira=JSON.parse(JSON.stringify(base));jira.projectSpaces[0].template='jira';jira.projectSpaces[0].items[0].storyPoints=5;assert.strictEqual(ctx.validateNotebook(jira),true,'valid Jira issue validates');
+const bad=JSON.parse(JSON.stringify(base));bad.projectSpaces[0].items[0].columnId='missing';assert.throws(()=>ctx.validateNotebook(bad),/مورد پروژه/,'orphan project item rejected');
+const badPoints=JSON.parse(JSON.stringify(jira));badPoints.projectSpaces[0].items[0].storyPoints=200;assert.throws(()=>ctx.validateNotebook(badPoints),/امتیاز داستان Jira/,'invalid story points rejected');
+assert.strictEqual(ctx.validateNotebook({strategies:[],runs:[]}),true,'legacy notebooks remain valid');
+console.log('PASS: independent Trello/Jira/Scrum/classic templates, project UI, item movement, schema validation and legacy compatibility');

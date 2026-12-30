@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('web/index.html','utf8');
+assert.strictEqual(fs.readFileSync('source/web/index.html','utf8'),html);
+for(const token of ['dashboardWidgets','addDashboardWidget','removeDashboardWidget','moveDashboardWidget','configureDashboardWidget','syncKanbanHomeWidget','updateKanbanWidget','kanban-summary','due-tasks','priority-tasks','column-summary'])assert.ok(html.includes(token),`missing ${token}`);
+const manifest=fs.readFileSync('android-template/app/src/main/AndroidManifest.xml','utf8');
+assert.ok(manifest.includes('.RahbordKanbanWidgetProvider')&&manifest.includes('@xml/widget_kanban_info'));
+const templatePlugin=fs.readFileSync('android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java','utf8');assert.ok(templatePlugin.includes('updateKanbanWidget')&&templatePlugin.includes('RahbordKanbanWidgetProvider.updateAll(getContext())'),'build template must contain the native widget bridge');
+const templateBoot=fs.readFileSync('android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordBootReceiver.java','utf8');assert.ok(templateBoot.includes('RahbordKanbanWidgetProvider.updateAll(context)'),'build template must refresh widgets after reboot');
+const provider=fs.readFileSync('android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordKanbanWidgetProvider.java','utf8');
+assert.ok(provider.includes('FLAG_IMMUTABLE')&&provider.includes('getSharedPreferences')&&provider.includes('updateAppWidget'));
+const boot=fs.readFileSync('source/native-java/RahbordBootReceiver.java','utf8');assert.ok(boot.includes('RahbordKanbanWidgetProvider.updateAll(context)'),'widget must refresh after reboot or app update');
+const plugin=fs.readFileSync('source/native-java/RahbordNativePlugin.java','utf8');assert.ok(plugin.includes('.commit()')&&plugin.includes('updateKanbanWidget'),'native snapshot must be durably stored');
+const layout=fs.readFileSync('android-template/app/src/main/res/layout/widget_kanban.xml','utf8');
+for(const id of ['widget_root','widget_board','widget_counts','widget_tasks'])assert.ok(layout.includes(id));
+assert.ok(html.includes('تنظیمات ویجت‌های داشبورد معتبر نیست')&&html.includes('پیوند آن به تابلو معتبر نیست'));
+console.log('PASS: in-app dashboard widgets, widget lifecycle controls, native snapshot bridge, Android home-screen provider and layout');

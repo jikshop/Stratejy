@@ -26,6 +26,7 @@ public class RahbordBootReceiver extends BroadcastReceiver {
             return;
         }
         restorePendingReminders(context, true);
+        RahbordKanbanWidgetProvider.updateAll(context);
     }
 
     /** Rebuilds future alarms from durable metadata after reboot, app update,

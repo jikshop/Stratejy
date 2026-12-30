@@ -257,6 +257,42 @@ public class RahbordNativePlugin extends Plugin {
         call.resolve();
     }
 
+    // ---------- Android home-screen Kanban widget ----------
+
+    @PluginMethod
+    public void updateKanbanWidget(PluginCall call) {
+        String snapshot = call.getString("snapshot");
+        if (snapshot == null || snapshot.length() > 12000) {
+            call.reject("خلاصه ویجت کانبان معتبر نیست.");
+            return;
+        }
+        try {
+            org.json.JSONObject parsed = new org.json.JSONObject(snapshot);
+            if (!parsed.has("board") || !parsed.has("total") || !parsed.has("tasks")) {
+                call.reject("ساختار خلاصه ویجت کامل نیست.");
+                return;
+            }
+            boolean saved = getContext().getSharedPreferences("rahbord_kanban_widget", Context.MODE_PRIVATE)
+                    .edit().putString("snapshot", snapshot).commit();
+            if (!saved) {
+                call.reject("ذخیره خلاصه ویجت در حافظه اندروید ناموفق بود.");
+                return;
+            }
+            android.appwidget.AppWidgetManager manager =
+                    android.appwidget.AppWidgetManager.getInstance(getContext());
+            android.content.ComponentName provider = new android.content.ComponentName(
+                    getContext(), RahbordKanbanWidgetProvider.class);
+            int[] ids = manager.getAppWidgetIds(provider);
+            RahbordKanbanWidgetProvider.updateAll(getContext());
+            JSObject result = new JSObject();
+            result.put("updated", true);
+            result.put("widgets", ids == null ? 0 : ids.length);
+            call.resolve(result);
+        } catch (org.json.JSONException error) {
+            call.reject("خلاصه ویجت قابل‌خواندن نیست.", error);
+        }
+    }
+
     // ---------- Fullscreen ----------
 
     @PluginMethod

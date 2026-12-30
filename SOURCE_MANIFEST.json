@@ -1,28 +1,143 @@
 [
   {
     "path": ".github/workflows/android-signed-release.yml",
-    "size": 4736,
-    "sha256": "ffa50fe38c546a28eec48ad60f8fbb9a7c7227e911c771a259bcf5ec61d315d6"
+    "size": 4737,
+    "sha256": "bb8727b89095dfb014c7c03e403bf4795d8f4a1e66332b54acdb7773dcaebfbd"
+  },
+  {
+    "path": ".gitignore",
+    "size": 105,
+    "sha256": "22b4da839431fbaec8d828fc44a2f2624ed655fc0705588f03d0e91b2ce88bc5"
   },
   {
     "path": "README.md",
-    "size": 7576,
-    "sha256": "4cc78ddd048d8af20e662dc3ffe65eff0cd04d6032c2325067673873a55d5367"
+    "size": 9279,
+    "sha256": "0daae9d605fe3adf61c8e53424de2b4623aa1a46e30d2ac0f6b0b7794f60a54a"
+  },
+  {
+    "path": "SOURCE_ORIGIN.txt",
+    "size": 294,
+    "sha256": "a275131e80f9098ff32d1047227dd2e96b6ebaba7c8b83940a3a1861969c5873"
   },
   {
     "path": "android-template/app/build.gradle",
-    "size": 1364,
-    "sha256": "e0188704d0f29884a041a9015eaa6d1b6d707874e5911d7ccb4fb5277313ab8c"
+    "size": 1365,
+    "sha256": "33cdc7a20112cd178e080bf39c9c05a9996655818efe528104083ca9fb1014bb"
+  },
+  {
+    "path": "android-template/app/src/main/AndroidManifest.xml",
+    "size": 3262,
+    "sha256": "cbd9eadb58c4690249f37c69740bc8561bcbfe84d76cdaf1344ad10f4b84dfb2"
+  },
+  {
+    "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/MainActivity.java",
+    "size": 2365,
+    "sha256": "a3db1be44454c6de800c842717d466f8c996e94ffff31615f99f18f53e8b2df0"
+  },
+  {
+    "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordBootReceiver.java",
+    "size": 3793,
+    "sha256": "3127b3a0e0191272fbb2de11fe28d674f22d2fcc81c53b2d5c5dfc38263f4df9"
+  },
+  {
+    "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordKanbanWidgetProvider.java",
+    "size": 3591,
+    "sha256": "5b891a338e11647b990fdc2ff442b6070439371b1d60d280212ef7b9d71c7744"
   },
   {
     "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 29442,
-    "sha256": "390f4fd0bbb963842f419160a0891a014d95effb2cffac1dfdeb21192f1854b7"
+    "size": 31225,
+    "sha256": "dd95dd8c155d255f6da0ab0b325b102e47547ed8b86618072db7125353b79af1"
+  },
+  {
+    "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordOverlayService.java",
+    "size": 16610,
+    "sha256": "3dd56192987c43ba36e619ba1aeca21161b1b7a7897bf8a71221b2d5807ce8e9"
+  },
+  {
+    "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordReminderReceiver.java",
+    "size": 7038,
+    "sha256": "e27da0e6116a642e28ce942566a30ae5bb088830820c76ae81d9b0420bc1d9eb"
+  },
+  {
+    "path": "android-template/app/src/main/res/layout/widget_kanban.xml",
+    "size": 1569,
+    "sha256": "2cd615b159674f40715f3aa8adfa3380b05f8a1709b560dbc39aff0c82f52013"
+  },
+  {
+    "path": "android-template/app/src/main/res/values/colors.xml",
+    "size": 208,
+    "sha256": "046dd78bf833bcbb884d57bc3b14957739ca8f291cee4466061c2083f4f9cfda"
+  },
+  {
+    "path": "android-template/app/src/main/res/values/strings.xml",
+    "size": 484,
+    "sha256": "5d611fcbc7922479904202655c2242cb4c0fad85677efa888d9c6313ae8572c9"
+  },
+  {
+    "path": "android-template/app/src/main/res/values/styles.xml",
+    "size": 638,
+    "sha256": "49ff73e52b385b47f97adbe27f7f16663969163c4588c95946af7f9027876c63"
+  },
+  {
+    "path": "android-template/app/src/main/res/xml/widget_kanban_info.xml",
+    "size": 474,
+    "sha256": "486bd5e4bce4960746a2a8c7b72c49733314d80242c1afabd899fe270fbdddbc"
+  },
+  {
+    "path": "capacitor.config.json",
+    "size": 232,
+    "sha256": "2fa150afe4980b3179df435b92a050a4850f5cd3acd390f0f72c1f9ad19777b6"
+  },
+  {
+    "path": "docs/ARCHITECTURE.md",
+    "size": 3033,
+    "sha256": "10b72f33b4a1e5734f3b3c9212fce0164235ce0a27dc9679a6d452e895d43bec"
+  },
+  {
+    "path": "docs/DASHBOARD_WIDGETS_1.6.1.md",
+    "size": 1065,
+    "sha256": "62a19866316e58818fe70bae10d7aebd851e8e15faf03b8c0cc2800539e74882"
+  },
+  {
+    "path": "docs/DATA_CONTRACT.md",
+    "size": 4232,
+    "sha256": "51049b4c68fc2b59b5b7857cdd70aac816736d46d6ff275834d109905762be2c"
+  },
+  {
+    "path": "docs/KANBAN_FEATURES.md",
+    "size": 1709,
+    "sha256": "3657b0a65d01c7a8185720033883c6813abb778be8e0c10f80506808ff5e8f8d"
+  },
+  {
+    "path": "docs/PROJECT_TEMPLATES_1.7.0.md",
+    "size": 2413,
+    "sha256": "6c2cc503d54d257cd941f4f8f4ef1dffa66bc667f944a0630eea1a5f3e7afce7"
   },
   {
     "path": "docs/RELEASE_CHECKLIST.md",
-    "size": 1658,
-    "sha256": "6b63dc70df3d49f5363f467448abf9bf19896935c9ee2b0e9a24a530d100bf3b"
+    "size": 1659,
+    "sha256": "fdf928a68b19de4316f4e2c7419a2fd350a672f78ee542562d513e0e072bb6ef"
+  },
+  {
+    "path": "docs/REVIEW_NOTES_1.5.0.md",
+    "size": 3913,
+    "sha256": "1d19b203a3e49a13a8abe52e79f09ceff4a53364bbe2fe5666ff9328b59f9110"
+  },
+  {
+    "path": "docs/REVIEW_NOTES_1.5.1.md",
+    "size": 2584,
+    "sha256": "c3e33679871fa76a7e35eea84b1893fe6b5f70dad17ef92ec8427cb0ab9be5b6"
+  },
+  {
+    "path": "docs/REVIEW_NOTES_1.5.2.md",
+    "size": 619,
+    "sha256": "c169309c989df978b80acd9fc30df1d7f38c66a188fcfd321fd7e17b6408831d"
+  },
+  {
+    "path": "docs/REVIEW_NOTES_1.5.3.md",
+    "size": 1481,
+    "sha256": "39cf8dc2b29b56b7d5d3852b17b4319d5cda1e1e9fbd0ab36270b1b9c076f883"
   },
   {
     "path": "docs/REVIEW_NOTES_1.5.4.md",
@@ -30,239 +145,39 @@
     "sha256": "e0e4bd4cd5a81273eb9bd0b965cd546aed08af89fecf365e98e72892217b4806"
   },
   {
+    "path": "docs/TEST_PLAN.md",
+    "size": 5384,
+    "sha256": "2c4df9b12ef69092f911e334ca60794121e4d8d87739fd7856ab544f7dd12882"
+  },
+  {
+    "path": "migration/audit.js",
+    "size": 4208,
+    "sha256": "397336b903e33a709dba86927957c53d80fb6e452a3145ebaec24e2bbb16f847"
+  },
+  {
     "path": "package.json",
-    "size": 1316,
-    "sha256": "c9181fef66492b490cda0d14aeada426bdf20c559e69645ac1748219973086e9"
+    "size": 1558,
+    "sha256": "5a4622fda603b9c54a377a76d82c6f0c84789d18a5362968a6be6e8eefaf00ff"
   },
   {
-    "path": "reference/README.md",
-    "size": 5176,
-    "sha256": "15a95a7f04d1a95dcb66eb56bb1af4ecae77e9613183f3fb14fb488ae5437058"
-  },
-  {
-    "path": "reference/android-res/drawable-land-hdpi/splash.png",
-    "size": 7705,
-    "sha256": "08cc34ad7713fe7ed58bceaa37b2387b670c53cd60264b4bd6442db3098e75dc"
-  },
-  {
-    "path": "reference/android-res/drawable-land-mdpi/splash.png",
-    "size": 4040,
-    "sha256": "5cf98b4451bd99b20df26f9e608a46946118be6b0ae90762f9ca1786a30c76ff"
-  },
-  {
-    "path": "reference/android-res/drawable-land-xhdpi/splash.png",
-    "size": 9251,
-    "sha256": "22f87e1e3bc89aa01a7dbc39c9a4db058cd0bf4ad3fe9f55712bf69eb997f4bf"
-  },
-  {
-    "path": "reference/android-res/drawable-land-xxhdpi/splash.png",
-    "size": 13984,
-    "sha256": "42aa26392546fcdee1b8d3ac6d4b41bfcceb41dc6a4f3a3c30c24a8a8f4db862"
-  },
-  {
-    "path": "reference/android-res/drawable-land-xxxhdpi/splash.png",
-    "size": 17683,
-    "sha256": "60393ce8636fd263e4e1fea3fd4ab2de948c6295e898fda9b50ac4e5283be809"
-  },
-  {
-    "path": "reference/android-res/drawable-port-hdpi/splash.png",
-    "size": 7934,
-    "sha256": "c5015f4ba3628392b538386c5e210f0b94f352a3160adab934fd0311972137ca"
-  },
-  {
-    "path": "reference/android-res/drawable-port-mdpi/splash.png",
-    "size": 4096,
-    "sha256": "07fa579e1c83e04ba7f9cbcbfcf41b68e15fe3638f2c44a04e58b809103e6b69"
-  },
-  {
-    "path": "reference/android-res/drawable-port-xhdpi/splash.png",
-    "size": 9875,
-    "sha256": "b73049cb37fe76d6c11b87a796766bf6af0c85483b31eb6a921657b0d764a4b9"
-  },
-  {
-    "path": "reference/android-res/drawable-port-xxhdpi/splash.png",
-    "size": 13346,
-    "sha256": "0c7f1212f25b7b90e9a6e1d320013e4ff3d3e03e634cbb07b7b7981cac51627f"
-  },
-  {
-    "path": "reference/android-res/drawable-port-xxxhdpi/splash.png",
-    "size": 17489,
-    "sha256": "3db071a03b2f8ffe0dfd4170fc59842d53cd15bba5e88af59401d58efabf7827"
-  },
-  {
-    "path": "reference/android-res/drawable-v24/ic_launcher_foreground.xml",
-    "size": 1880,
-    "sha256": "a8514094f754b099d3e55ce1d6e0b2de79db418b2eeacb0fc2a6bb0bfadef221"
-  },
-  {
-    "path": "reference/android-res/drawable/ic_launcher_background.xml",
-    "size": 5606,
-    "sha256": "718ba51adf166bb55c3e9936bb8199a0148457f7f0191aaa2f37a94f3159d6ec"
-  },
-  {
-    "path": "reference/android-res/drawable/splash.png",
-    "size": 4040,
-    "sha256": "5cf98b4451bd99b20df26f9e608a46946118be6b0ae90762f9ca1786a30c76ff"
-  },
-  {
-    "path": "reference/android-res/layout/activity_main.xml",
-    "size": 535,
-    "sha256": "5d770feb791313b947020cbfc57e5c733c556dac5e9e49261a1190e527073253"
-  },
-  {
-    "path": "reference/android-res/mipmap-anydpi-v26/ic_launcher.xml",
-    "size": 265,
-    "sha256": "9c3a7e0a6515c6e1a7ae834a9ae430311ebc3241f7b2e5e7f0460aa690709a7c"
-  },
-  {
-    "path": "reference/android-res/mipmap-anydpi-v26/ic_launcher_round.xml",
-    "size": 265,
-    "sha256": "9c3a7e0a6515c6e1a7ae834a9ae430311ebc3241f7b2e5e7f0460aa690709a7c"
-  },
-  {
-    "path": "reference/android-res/mipmap-hdpi/ic_launcher.png",
-    "size": 2786,
-    "sha256": "72b71c3581ca3b5a23b1c168d69b9d855b3f184fa079902a01f088eb4f0607d5"
-  },
-  {
-    "path": "reference/android-res/mipmap-hdpi/ic_launcher_foreground.png",
-    "size": 3450,
-    "sha256": "32baa10d2632a4417454a579f992bd640e0a3cec79321423559b2c9940de58a9"
-  },
-  {
-    "path": "reference/android-res/mipmap-hdpi/ic_launcher_round.png",
-    "size": 4341,
-    "sha256": "bfcc1b0fa931b14bb241372c76ab4f04374b67d02363c98d9cb12edfdacdf5f3"
-  },
-  {
-    "path": "reference/android-res/mipmap-mdpi/ic_launcher.png",
-    "size": 1869,
-    "sha256": "27ed3603010ebc278f64f8645741ab132ff517abb5308eb9df6c8e42a48956b2"
-  },
-  {
-    "path": "reference/android-res/mipmap-mdpi/ic_launcher_foreground.png",
-    "size": 2110,
-    "sha256": "58e78a618778926b1f6d9472a6468de878de8530970934e94aab5ba4ba08cc00"
-  },
-  {
-    "path": "reference/android-res/mipmap-mdpi/ic_launcher_round.png",
-    "size": 2725,
-    "sha256": "0166fc333074c373fbd0ce6b5defd71552166165ac778121ca9c9dff6b83f0fc"
-  },
-  {
-    "path": "reference/android-res/mipmap-xhdpi/ic_launcher.png",
-    "size": 3981,
-    "sha256": "d35dbfff175b83c13ef59cf924abfc810f7b6a158595d7417c5498ea8c7c7ed1"
-  },
-  {
-    "path": "reference/android-res/mipmap-xhdpi/ic_launcher_foreground.png",
-    "size": 5036,
-    "sha256": "6f88083b8166cc559102f7044688de7525287632ebe09ac45d001ac8bf4b3eae"
-  },
-  {
-    "path": "reference/android-res/mipmap-xhdpi/ic_launcher_round.png",
-    "size": 6593,
-    "sha256": "40911a00922868686854a4804b93fd6e56b503664696de03f450bff690affb6d"
-  },
-  {
-    "path": "reference/android-res/mipmap-xxhdpi/ic_launcher.png",
-    "size": 6644,
-    "sha256": "ed346eb1e3f0280f15709393705899b3ff55c20b88f4e0308006b3c33cf5fe14"
-  },
-  {
-    "path": "reference/android-res/mipmap-xxhdpi/ic_launcher_foreground.png",
-    "size": 9793,
-    "sha256": "4a82bc1e9923576275869998925ce0ae021a79aa18b24a0dd87ad6b61ca85053"
-  },
-  {
-    "path": "reference/android-res/mipmap-xxhdpi/ic_launcher_round.png",
-    "size": 10455,
-    "sha256": "1ee4cd9ff371dcb2e3938097e434f6fb8731688ed7165e61fc63693ad5b2f455"
-  },
-  {
-    "path": "reference/android-res/mipmap-xxxhdpi/ic_launcher.png",
-    "size": 9441,
-    "sha256": "87cb2f2ffe992652bb4fa768c73719a37b5852ab17fbf8e170e888f7a42b0761"
-  },
-  {
-    "path": "reference/android-res/mipmap-xxxhdpi/ic_launcher_foreground.png",
-    "size": 15529,
-    "sha256": "bd24fd383253bf8d43f0a81f11c071d76d1d555114376dd647cd9fb38fa0a9da"
-  },
-  {
-    "path": "reference/android-res/mipmap-xxxhdpi/ic_launcher_round.png",
-    "size": 15916,
-    "sha256": "ab93096331e7cd8ec379f73f1e9adcaaa9ee1115c9f4ff10411a811fb9700174"
-  },
-  {
-    "path": "reference/android-res/values/ic_launcher_background.xml",
-    "size": 120,
-    "sha256": "cd40bafe618ff506f4088778b135cb4faa15f25e0c9b475e22d730c74b7be115"
-  },
-  {
-    "path": "reference/android-res/values/strings.xml",
-    "size": 350,
-    "sha256": "d0ccd86e9c3f337c594e1a07e4df278d1abd25398ca3daf8197069febe3ebd93"
-  },
-  {
-    "path": "reference/android-res/values/styles.xml",
-    "size": 823,
-    "sha256": "18ebba36575e9461347ee67361b23caf095f158ee85dbefe1b83a4669ba5bd6c"
-  },
-  {
-    "path": "reference/android-res/xml/config.xml",
-    "size": 181,
-    "sha256": "5039400a9e692dad0ed4344a4b4e8c09ad82ceb409247855f5f82a710651c221"
-  },
-  {
-    "path": "reference/android-res/xml/file_paths.xml",
-    "size": 213,
-    "sha256": "a46ed43ef65c90cb6778f4581decf3556e3f0055aad8f36d69dae16f9a0e99aa"
-  },
-  {
-    "path": "reference/android/app/build.gradle",
-    "size": 2152,
-    "sha256": "f463cb3251cc93a2a60748153befbc5aa5e70064750aaeb956da71c904c4b176"
-  },
-  {
-    "path": "reference/android/app/src/main/AndroidManifest.xml",
-    "size": 2510,
-    "sha256": "39d69218481f9af3f43e7de19c1ee96da19381617377c4ca3193cd290708399d"
-  },
-  {
-    "path": "reference/android/build.gradle",
-    "size": 632,
-    "sha256": "2b8ea5d22103d51aeb9aa68343f574f33d4b2bfe79fa94e47bc1fa28a9d22cef"
-  },
-  {
-    "path": "reference/android/gradle/wrapper/gradle-wrapper.properties",
-    "size": 253,
-    "sha256": "f7fafb1ddd0a2a1d2ef01ead773d9a88c1f889ef341e4e93c09c0724ade79b32"
-  },
-  {
-    "path": "reference/android/variables.gradle",
-    "size": 497,
-    "sha256": "6b4439bc35170fbb602be71f5957102ce2eddcdd1165dedff663182da2f2f8ac"
-  },
-  {
-    "path": "reference/capacitor.config.json",
-    "size": 181,
-    "sha256": "92ff0d02e5439cf06b3c9f5715f63511993de27fa80bffac40d9556dc146bcf8"
-  },
-  {
-    "path": "reference/package.json",
-    "size": 352,
-    "sha256": "aa222866f4820ff03999d5296b55c94dff65db3c712ecc77de24e5854b767e3d"
+    "path": "scripts/build-all.sh",
+    "size": 1035,
+    "sha256": "f25bc3feaf5e0047c40836fb7fc46763394df13a73d49dbc5eb19f6a1eed9afb"
   },
   {
     "path": "scripts/check-project.sh",
-    "size": 2459,
-    "sha256": "a0de8ba1b37368194861061a631c37c58d58611f09f4bd37ea0b5b0162a02344"
+    "size": 2460,
+    "sha256": "9c670de6fddb7511a8c77d100e4c47566aeca90f36dfc6658c7f4d9392e54df7"
+  },
+  {
+    "path": "scripts/check-web-syntax.py",
+    "size": 1407,
+    "sha256": "d92a162594b6ad092b7cbad8480fc616589646f934495608d8347b8b07f0acda"
   },
   {
     "path": "scripts/prepare-android.sh",
-    "size": 3471,
-    "sha256": "553903c5a84e6e3c4fabd5eb5580b63fcb456282a0907bc48f33062788fbabc4"
+    "size": 3473,
+    "sha256": "2769e04bb750bfedce69de3e2255df2463566357a08b21faed7ca34027a71c86"
   },
   {
     "path": "scripts/push-cleanroom-branch.sh",
@@ -271,13 +186,38 @@
   },
   {
     "path": "scripts/update-cleanroom-branch.sh",
-    "size": 7224,
-    "sha256": "fa8e9ec37820fb1871322e3edc0f36666c98ea2fb4c384b77f74c0a037a34d83"
+    "size": 7211,
+    "sha256": "b07ea02a97197ee489c48820fb606504baee32b9857628e4102c761aef5fd222"
+  },
+  {
+    "path": "source/native-java/MainActivity.java",
+    "size": 2024,
+    "sha256": "48cee32330c6fdc1fb6e7bda760fa26af16827b1106e5fef77823e7accee2e62"
+  },
+  {
+    "path": "source/native-java/RahbordBootReceiver.java",
+    "size": 3742,
+    "sha256": "86b0a17434568cc3abb65e1e9b041216b4bbb57ef71a858335f604ca521d1678"
+  },
+  {
+    "path": "source/native-java/RahbordKanbanWidgetProvider.java",
+    "size": 3591,
+    "sha256": "5b891a338e11647b990fdc2ff442b6070439371b1d60d280212ef7b9d71c7744"
   },
   {
     "path": "source/native-java/RahbordNativePlugin.java",
-    "size": 27845,
-    "sha256": "98e661b0e7da2025f16103a43a9afc12023172da16b0f7835fd45af0b1b18fd4"
+    "size": 29628,
+    "sha256": "d41fe0d177671c03551113859aa76fc2ba9de58be400b87cdbb4a6eb761c95cd"
+  },
+  {
+    "path": "source/native-java/RahbordOverlayService.java",
+    "size": 14304,
+    "sha256": "39b5adc03f9a8e39e54e146c06ab6ecbc394cc7aa87ff33bda8df07bafbeb332"
+  },
+  {
+    "path": "source/native-java/RahbordReminderReceiver.java",
+    "size": 6589,
+    "sha256": "5f1167578ebd435d4c8e6560009e5112c9683809f9dee7d86fae0a2302ce89a4"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/MainActivity.java",
@@ -336,8 +276,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 94925,
-    "sha256": "eaf61048945019b6d2c0cf7ce62cbc8639ebd0ffc4270d8b1d1a658f756d9ed9"
+    "size": 143869,
+    "sha256": "a9cbefd62a7b96e3fb95aa5a29ce74973862635a5f2697660c20824fc8f2c13c"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -355,6 +295,11 @@
     "sha256": "9fc9b664398fb336c497021537127dd3a51f176747d7cfb8a8e839574d8908de"
   },
   {
+    "path": "tests/audit.test.js",
+    "size": 3262,
+    "sha256": "bcc30151d77c04853fcdb4d55d1fe19b6bbebdf015b9c7a371bb9f954b4277b9"
+  },
+  {
     "path": "tests/backup-export.test.js",
     "size": 3647,
     "sha256": "c5675ae4576d06af14074aa934e655e70d45b8a5baf0f22d45df3e1a29ab2580"
@@ -365,14 +310,29 @@
     "sha256": "aebdcf87846a3004d917440d2490e10362081561f01f6d9535cd26ba21d22fe2"
   },
   {
+    "path": "tests/dashboard-widgets.test.js",
+    "size": 2466,
+    "sha256": "d10bb8a7b45f424b8e4f587188f53b4b91d9e06e84350181c4092f3ca670f70e"
+  },
+  {
+    "path": "tests/kanban.test.js",
+    "size": 3390,
+    "sha256": "0d65938900f802c82df170b50299a007df2f82a5a10f2d076dbb785abf1df368"
+  },
+  {
     "path": "tests/native-safety.test.js",
-    "size": 15651,
-    "sha256": "6e8552aeb48f22086e677dfdc842ced0b40544de8e9b2ccd41282355f9c95a50"
+    "size": 15652,
+    "sha256": "fde7ed916c588a0ea3c362aa0bbf4fa29ed59bf35a8ab40e73fd9b8db2c180c4"
   },
   {
     "path": "tests/persistence-gateway.test.js",
     "size": 2231,
     "sha256": "e5d190e87721ae0a81318071fda946be735fa9c8cd3f636d2ab558eb20c288da"
+  },
+  {
+    "path": "tests/project-templates.test.js",
+    "size": 2432,
+    "sha256": "e697bd4fabae3766dc2bf8d799d8a5620beb393b19943b9b18108562ba4c0ce2"
   },
   {
     "path": "tests/roadmap-layout.test.js",
@@ -386,8 +346,8 @@
   },
   {
     "path": "tests/save-action-accessibility.test.js",
-    "size": 1229,
-    "sha256": "2e2b716532ae7db9bd287cead1bae7dbbc885cbec4c811980d48513fde23aa43"
+    "size": 1230,
+    "sha256": "ccd82ddda67e2e20126f70c1ac140f273f8bd6896c09fc79b484fcad9e4d1d5f"
   },
   {
     "path": "tests/step-note-persistence.test.js",
@@ -395,9 +355,34 @@
     "sha256": "0076b03c0769efa66fce2314ee580d3f3d38157f50395ac9d878aee6a96cbefa"
   },
   {
+    "path": "tests/theme-guard.test.js",
+    "size": 3127,
+    "sha256": "e18a06cba102ed78b80a9a988e5eb03179adaefd6ca992705fb00066a8502906"
+  },
+  {
+    "path": "web/icons/icon-192.png",
+    "size": 1180,
+    "sha256": "bf445647c75679a027e503f38a921342bfc45bd2a8d702519d1568f3b096a774"
+  },
+  {
+    "path": "web/icons/icon-512-maskable.png",
+    "size": 3501,
+    "sha256": "eedc4863bdd01a12228e7f545b4f9f59a72ebc20c894cc759d31d97487a1a90c"
+  },
+  {
+    "path": "web/icons/icon-512.png",
+    "size": 3501,
+    "sha256": "eedc4863bdd01a12228e7f545b4f9f59a72ebc20c894cc759d31d97487a1a90c"
+  },
+  {
     "path": "web/index.html",
-    "size": 94925,
-    "sha256": "eaf61048945019b6d2c0cf7ce62cbc8639ebd0ffc4270d8b1d1a658f756d9ed9"
+    "size": 143869,
+    "sha256": "a9cbefd62a7b96e3fb95aa5a29ce74973862635a5f2697660c20824fc8f2c13c"
+  },
+  {
+    "path": "web/manifest.webmanifest",
+    "size": 949,
+    "sha256": "611f9a282a93f97bb94fa8abfcb93fc457c8d3205e70adfb4ff32bc2597974c0"
   },
   {
     "path": "web/sw.js",

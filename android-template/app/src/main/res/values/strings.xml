@@ -4,4 +4,5 @@
     <string name="title_activity_main">دفترچه راهبرد</string>
     <string name="package_name">ir.azmoonyar.daftarchestrategy</string>
     <string name="custom_url_scheme">ir.azmoonyar.daftarchestrategy</string>
+    <string name="kanban_widget_description">خلاصه تابلو، کارهای مهم و وضعیت انجام کارها</string>
 </resources>

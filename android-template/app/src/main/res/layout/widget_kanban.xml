@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:layoutDirection="rtl" android:padding="14dp" android:background="#17243A">
+    <TextView android:id="@+id/widget_board" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="دفترچه راهبرد · کانبان" android:gravity="end" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/widget_counts" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="5dp" android:text="خلاصه کارها" android:gravity="end" android:textColor="#9EDFD6" android:textSize="12sp" />
+    <TextView android:id="@+id/widget_tasks" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="8dp" android:text="برای دریافت اطلاعات برنامه را باز کنید."
+        android:gravity="end" android:textColor="#EAF1FA" android:textSize="12sp" android:maxLines="3" android:ellipsize="end" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="برای بازکردن دفترچه لمس کنید  ↗" android:textColor="#8FA4BD" android:textSize="10sp" />
+</LinearLayout>
