@@ -2,7 +2,7 @@
   {
     "path": ".github/workflows/android-signed-release.yml",
     "size": 4737,
-    "sha256": "6a3eb45d0a5eee3688959e06015c661ad6aeb266430d10374f95865e3ca7b315"
+    "sha256": "321d3ab147d8b97813cef94c2acdc5f6ba379450b27778bf1e8b02fd967873ec"
   },
   {
     "path": ".gitignore",
@@ -12,7 +12,7 @@
   {
     "path": "README.md",
     "size": 10966,
-    "sha256": "1f1ad87f53e43a0653c7d625a7e51490485937bc496624824cf501d39bdfb1e9"
+    "sha256": "bd08cab9b5dde833f2592a0e45884638270c547ba7dc1b774441faf5fe020b65"
   },
   {
     "path": "SOURCE_ORIGIN.txt",
@@ -22,7 +22,7 @@
   {
     "path": "android-template/app/build.gradle",
     "size": 1365,
-    "sha256": "d048c17789c77cb273595c38e5b35c9a1e5af8058553f55330161b9912bf1e6d"
+    "sha256": "7f9433ee062447f7afd4c1052798035ec63394ecbdae0a3aca45709edd076412"
   },
   {
     "path": "android-template/app/src/main/AndroidManifest.xml",
@@ -46,8 +46,8 @@
   },
   {
     "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 31225,
-    "sha256": "dd95dd8c155d255f6da0ab0b325b102e47547ed8b86618072db7125353b79af1"
+    "size": 34362,
+    "sha256": "1bfcd6655e93c4359e9f0f4dc034bdd71072a9e5980f3ff282158a030de31983"
   },
   {
     "path": "android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordOverlayService.java",
@@ -117,7 +117,7 @@
   {
     "path": "docs/RELEASE_CHECKLIST.md",
     "size": 1659,
-    "sha256": "88e12506c98d1c4ab4921eb72eceab3644530bc1d2ef03bf39cd84650c22a4b9"
+    "sha256": "226746809959d005e8f266a1ba622c0babeb5c3910b2156f715700211ea609e5"
   },
   {
     "path": "docs/REVIEW_NOTES_1.5.0.md",
@@ -157,7 +157,7 @@
   {
     "path": "package.json",
     "size": 1640,
-    "sha256": "271a579edefbdf985af048ef31c13168cb8503c3f4770e180320ee42cd7029ad"
+    "sha256": "4667aad46e9367259f4332c9228d74e4dcb6ce1fd6e107d652fcd778c4aee301"
   },
   {
     "path": "scripts/build-all.sh",
@@ -167,7 +167,7 @@
   {
     "path": "scripts/check-project.sh",
     "size": 2460,
-    "sha256": "30886ea6e44fa652440974949edfcfa33c2170afddd14ea2fe9997f49a274872"
+    "sha256": "7faf13e1ee2e7c68755ad0d4873a748371777f506a0e0cc121e7b1fe9054fa33"
   },
   {
     "path": "scripts/check-web-syntax.py",
@@ -177,7 +177,7 @@
   {
     "path": "scripts/prepare-android.sh",
     "size": 3473,
-    "sha256": "67ea289fa06f1fa52969d63b0d0bbaf314ac5bd2350f5a554c78dff96f4a26de"
+    "sha256": "936879858bd46abb2ecc2a01a832076c74a3cd1eda7e9ece32051a46f679d158"
   },
   {
     "path": "scripts/push-cleanroom-branch.sh",
@@ -206,8 +206,8 @@
   },
   {
     "path": "source/native-java/RahbordNativePlugin.java",
-    "size": 29628,
-    "sha256": "d41fe0d177671c03551113859aa76fc2ba9de58be400b87cdbb4a6eb761c95cd"
+    "size": 34362,
+    "sha256": "1bfcd6655e93c4359e9f0f4dc034bdd71072a9e5980f3ff282158a030de31983"
   },
   {
     "path": "source/native-java/RahbordOverlayService.java",
@@ -236,8 +236,8 @@
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java",
-    "size": 29442,
-    "sha256": "390f4fd0bbb963842f419160a0891a014d95effb2cffac1dfdeb21192f1854b7"
+    "size": 34362,
+    "sha256": "1bfcd6655e93c4359e9f0f4dc034bdd71072a9e5980f3ff282158a030de31983"
   },
   {
     "path": "source/native-java/ir/azmoonyar/daftarchestrategy/RahbordOverlayService.java",
@@ -276,8 +276,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 145277,
-    "sha256": "4d67113d1f423f9ce89e75264978fd158c08592f242daa1ec401b76161db9cbb"
+    "size": 146191,
+    "sha256": "68f630161bba1627b6ee7c09a88cdb45e828ea976cdeff326750bf9f2f9b16ee"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -311,8 +311,8 @@
   },
   {
     "path": "tests/backup-restore.test.js",
-    "size": 6031,
-    "sha256": "615c774772b9c111106d6060677c119a83d7776cf3563d1378584bdb8d738d5c"
+    "size": 7467,
+    "sha256": "3dc5c59e2e032727bc5ec069314ed9105ceb3103c8c1156b39c912604bcdc7f1"
   },
   {
     "path": "tests/dashboard-widgets.test.js",
@@ -327,7 +327,7 @@
   {
     "path": "tests/native-safety.test.js",
     "size": 15652,
-    "sha256": "2e8a261861330f48453661adf5be20118f9d76cc91f1ded25f91cad0d6d64579"
+    "sha256": "3dba1f5af5bde38d96a0cef27af87c6690bfaa4e6ae42353574e5b4779e5ff26"
   },
   {
     "path": "tests/persistence-gateway.test.js",
@@ -352,7 +352,7 @@
   {
     "path": "tests/save-action-accessibility.test.js",
     "size": 1230,
-    "sha256": "41340ee5d93457b901667232b7237488ce7d512462f1fd93482a7845fee6f087"
+    "sha256": "b3e370a527c11a3b6f89b60bb8a4335bab9e1d5abc48773b1cc31401f6621ce4"
   },
   {
     "path": "tests/step-note-persistence.test.js",
@@ -381,8 +381,8 @@
   },
   {
     "path": "web/index.html",
-    "size": 145277,
-    "sha256": "4d67113d1f423f9ce89e75264978fd158c08592f242daa1ec401b76161db9cbb"
+    "size": 146191,
+    "sha256": "68f630161bba1627b6ee7c09a88cdb45e828ea976cdeff326750bf9f2f9b16ee"
   },
   {
     "path": "web/manifest.webmanifest",

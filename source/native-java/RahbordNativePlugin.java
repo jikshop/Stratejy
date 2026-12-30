@@ -41,6 +41,70 @@ public class RahbordNativePlugin extends Plugin {
             });
 
 
+    // ---------- Import the exact JSON backup through Android Storage Access Framework ----------
+
+    @PluginMethod
+    public void openBackup(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                "application/json", "text/json", "text/plain"
+        });
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivityForResult(call, intent, "backupOpenDocumentResult");
+        } catch (Exception error) {
+            call.reject("باز کردن انتخاب‌گر فایل پشتیبان ناموفق بود.", error);
+        }
+    }
+
+    @ActivityCallback
+    private void backupOpenDocumentResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result == null || result.getResultCode() != android.app.Activity.RESULT_OK
+                || result.getData() == null || result.getData().getData() == null) {
+            JSObject cancelled = new JSObject();
+            cancelled.put("selected", false);
+            call.resolve(cancelled);
+            return;
+        }
+
+        Uri source = result.getData().getData();
+        Context appContext = getContext().getApplicationContext();
+        try {
+            BACKUP_IO.execute(() -> readBackupDocument(call, appContext, source));
+        } catch (RuntimeException rejected) {
+            call.reject("صف خواندن فایل پشتیبان در دسترس نیست.", rejected);
+        }
+    }
+
+    private void readBackupDocument(PluginCall call, Context context, Uri source) {
+        try (java.io.InputStream input = context.getContentResolver().openInputStream(source);
+             java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream()) {
+            if (input == null) throw new java.io.IOException("فایل انتخاب‌شده قابل خواندن نیست.");
+            byte[] chunk = new byte[8192];
+            int count;
+            while ((count = input.read(chunk)) != -1) {
+                buffer.write(chunk, 0, count);
+                if (buffer.size() > 25 * 1024 * 1024) {
+                    throw new java.io.IOException("حجم فایل پشتیبان از حد مجاز ۲۵ مگابایت بیشتر است.");
+                }
+            }
+            byte[] bytes = buffer.toByteArray();
+            if (bytes.length == 0) throw new java.io.IOException("فایل پشتیبان خالی است.");
+            String content = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+            JSObject response = new JSObject();
+            response.put("selected", true);
+            response.put("content", content);
+            response.put("bytes", bytes.length);
+            response.put("sha256", backupSha256(bytes));
+            call.resolve(response);
+        } catch (Exception error) {
+            call.reject("خواندن فایل پشتیبان از حافظه اندروید ناموفق بود.", error);
+        }
+    }
+
     // ---------- Verified backup export through Android Storage Access Framework ----------
 
     @PluginMethod
@@ -211,8 +275,14 @@ public class RahbordNativePlugin extends Plugin {
                 .edit().putBoolean("enabled", true).apply();
 
         Intent intent = createOverlayIntent(call, RahbordOverlayService.ACTION_SHOW);
-        startOverlayService(intent);
-        call.resolve();
+        try {
+            startOverlayService(intent);
+            call.resolve();
+        } catch (RuntimeException error) {
+            getContext().getSharedPreferences("rahbord_overlay", Context.MODE_PRIVATE)
+                    .edit().putBoolean("enabled", false).apply();
+            call.reject("راه‌اندازی سرویس پنجره شناور توسط Android رد شد.", error);
+        }
     }
 
     @PluginMethod
@@ -223,8 +293,12 @@ public class RahbordNativePlugin extends Plugin {
             return;
         }
         Intent intent = createOverlayIntent(call, RahbordOverlayService.ACTION_UPDATE);
-        startOverlayService(intent);
-        call.resolve();
+        try {
+            startOverlayService(intent);
+            call.resolve();
+        } catch (RuntimeException error) {
+            call.reject("به‌روزرسانی پنجره شناور ناموفق بود.", error);
+        }
     }
 
     private Intent createOverlayIntent(PluginCall call, String action) {
@@ -236,6 +310,7 @@ public class RahbordNativePlugin extends Plugin {
         intent.putExtra("accent", call.getData().optString("accent", "teal"));
         intent.putExtra("themeLevel", call.getData().optString("level", "balanced"));
         intent.putExtra("themeMode", call.getData().optString("mode", "system"));
+        intent.putExtra("themeDensity", call.getData().optString("density", "comfortable"));
         return intent;
     }
 
@@ -378,10 +453,7 @@ public class RahbordNativePlugin extends Plugin {
         intent.putExtra("id", id);
         intent.putExtra("repeat", repeat);
         intent.putExtra("scope", scope);
-
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(
-                context, id, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        intent.putExtra("at", at);
 
         String key = "r_" + id;
         android.content.SharedPreferences preferences = context.getSharedPreferences(
@@ -414,14 +486,24 @@ public class RahbordNativePlugin extends Plugin {
         }
 
         try {
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                    context, id, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP, at, pendingIntent);
         } catch (RuntimeException e) {
             android.content.SharedPreferences.Editor rollback = preferences.edit();
             if (previous == null) rollback.remove(key);
             else rollback.putString(key, previous);
-            rollback.commit();
-            call.reject("ثبت زمان‌بندی یادآوری توسط Android ناموفق بود.", e);
+            boolean restored = rollback.commit();
+            try {
+                if (previous != null) scheduleRestoredReminder(context, alarmManager, id,
+                        new org.json.JSONObject(previous));
+                else cancelRestoredReminder(context, alarmManager, id);
+            } catch (Exception rollbackError) {
+                e.addSuppressed(rollbackError);
+            }
+            call.reject(restored ? "ثبت زمان‌بندی یادآوری توسط Android ناموفق بود؛ یادآوری قبلی بازیابی شد." : "ثبت زمان‌بندی و بازگردانی داده قبلی کامل نشد.", e);
             return;
         }
 
@@ -450,7 +532,8 @@ public class RahbordNativePlugin extends Plugin {
         boolean removed = context.getSharedPreferences("rahbord_reminders", Context.MODE_PRIVATE)
                 .edit().remove("r_" + id).commit();
         if (!removed) {
-            call.reject("حذف پایدار یادآوری ناموفق بود.");
+            RahbordBootReceiver.restorePendingReminders(context, false);
+            call.reject("حذف پایدار یادآوری ناموفق بود؛ برای بازگردانی زمان‌بندی قبلی تلاش شد.");
             return;
         }
         JSObject result = new JSObject();
@@ -462,6 +545,9 @@ public class RahbordNativePlugin extends Plugin {
 
     @PluginMethod
     public void listReminders(PluginCall call) {
+        // Rebuild missing future alarms when the user opens the reminder list,
+        // including after force-stop or an OEM process cleanup.
+        RahbordBootReceiver.restorePendingReminders(getContext(), false);
         JSArray reminders = new JSArray();
         java.util.Map<String, ?> all = getContext().getSharedPreferences(
                 "rahbord_reminders", Context.MODE_PRIVATE).getAll();
@@ -586,6 +672,7 @@ public class RahbordNativePlugin extends Plugin {
         intent.putExtra("id", id);
         intent.putExtra("repeat", saved.optString("repeat", "none"));
         intent.putExtra("scope", saved.optString("scope", "custom"));
+        intent.putExtra("at", saved.optLong("at", 0L));
         PendingIntent pending = PendingIntent.getBroadcast(context, id, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long at = saved.optLong("at", 0L);

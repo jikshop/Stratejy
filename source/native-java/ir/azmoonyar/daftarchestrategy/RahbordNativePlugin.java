@@ -41,6 +41,70 @@ public class RahbordNativePlugin extends Plugin {
             });
 
 
+    // ---------- Import the exact JSON backup through Android Storage Access Framework ----------
+
+    @PluginMethod
+    public void openBackup(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                "application/json", "text/json", "text/plain"
+        });
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivityForResult(call, intent, "backupOpenDocumentResult");
+        } catch (Exception error) {
+            call.reject("باز کردن انتخاب‌گر فایل پشتیبان ناموفق بود.", error);
+        }
+    }
+
+    @ActivityCallback
+    private void backupOpenDocumentResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result == null || result.getResultCode() != android.app.Activity.RESULT_OK
+                || result.getData() == null || result.getData().getData() == null) {
+            JSObject cancelled = new JSObject();
+            cancelled.put("selected", false);
+            call.resolve(cancelled);
+            return;
+        }
+
+        Uri source = result.getData().getData();
+        Context appContext = getContext().getApplicationContext();
+        try {
+            BACKUP_IO.execute(() -> readBackupDocument(call, appContext, source));
+        } catch (RuntimeException rejected) {
+            call.reject("صف خواندن فایل پشتیبان در دسترس نیست.", rejected);
+        }
+    }
+
+    private void readBackupDocument(PluginCall call, Context context, Uri source) {
+        try (java.io.InputStream input = context.getContentResolver().openInputStream(source);
+             java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream()) {
+            if (input == null) throw new java.io.IOException("فایل انتخاب‌شده قابل خواندن نیست.");
+            byte[] chunk = new byte[8192];
+            int count;
+            while ((count = input.read(chunk)) != -1) {
+                buffer.write(chunk, 0, count);
+                if (buffer.size() > 25 * 1024 * 1024) {
+                    throw new java.io.IOException("حجم فایل پشتیبان از حد مجاز ۲۵ مگابایت بیشتر است.");
+                }
+            }
+            byte[] bytes = buffer.toByteArray();
+            if (bytes.length == 0) throw new java.io.IOException("فایل پشتیبان خالی است.");
+            String content = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+            JSObject response = new JSObject();
+            response.put("selected", true);
+            response.put("content", content);
+            response.put("bytes", bytes.length);
+            response.put("sha256", backupSha256(bytes));
+            call.resolve(response);
+        } catch (Exception error) {
+            call.reject("خواندن فایل پشتیبان از حافظه اندروید ناموفق بود.", error);
+        }
+    }
+
     // ---------- Verified backup export through Android Storage Access Framework ----------
 
     @PluginMethod
@@ -266,6 +330,42 @@ public class RahbordNativePlugin extends Plugin {
             new Intent(getContext(), RahbordOverlayService.class)
         );
         call.resolve();
+    }
+
+    // ---------- Android home-screen Kanban widget ----------
+
+    @PluginMethod
+    public void updateKanbanWidget(PluginCall call) {
+        String snapshot = call.getString("snapshot");
+        if (snapshot == null || snapshot.length() > 12000) {
+            call.reject("خلاصه ویجت کانبان معتبر نیست.");
+            return;
+        }
+        try {
+            org.json.JSONObject parsed = new org.json.JSONObject(snapshot);
+            if (!parsed.has("board") || !parsed.has("total") || !parsed.has("tasks")) {
+                call.reject("ساختار خلاصه ویجت کامل نیست.");
+                return;
+            }
+            boolean saved = getContext().getSharedPreferences("rahbord_kanban_widget", Context.MODE_PRIVATE)
+                    .edit().putString("snapshot", snapshot).commit();
+            if (!saved) {
+                call.reject("ذخیره خلاصه ویجت در حافظه اندروید ناموفق بود.");
+                return;
+            }
+            android.appwidget.AppWidgetManager manager =
+                    android.appwidget.AppWidgetManager.getInstance(getContext());
+            android.content.ComponentName provider = new android.content.ComponentName(
+                    getContext(), RahbordKanbanWidgetProvider.class);
+            int[] ids = manager.getAppWidgetIds(provider);
+            RahbordKanbanWidgetProvider.updateAll(getContext());
+            JSObject result = new JSObject();
+            result.put("updated", true);
+            result.put("widgets", ids == null ? 0 : ids.length);
+            call.resolve(result);
+        } catch (org.json.JSONException error) {
+            call.reject("خلاصه ویجت قابل‌خواندن نیست.", error);
+        }
     }
 
     // ---------- Fullscreen ----------

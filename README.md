@@ -4,7 +4,7 @@
 
 ## مشخصات انتشار
 - Application ID: `ir.azmoonyar.daftarchestrategy`
-- Version name/code: `1.7.3` / `14`
+- Version name/code: `1.7.4` / `15`
 - Android min SDK: 23
 - Target/compile SDK: 35
 - Web origin: `https://localhost`
@@ -102,20 +102,20 @@ The independent Project Center provides offline, local workspaces using Trello-i
 - Notebook, project workspace, Kanban, theme, native overlay and widget views are refreshed after a successful restore.
 
 
-## Android restore picker fix in 1.7.3
+## Android restore picker fix in 1.7.4
 
 - The restore control now uses a visible HTML label associated with a native file input.
 - The input remains in the accessibility tree and is not `display:none`, avoiding synthetic `input.click()` activation in Android WebView.
 - Backup validation, SHA-256 checks, pre-import snapshot and rollback behavior remain in place.
-- Version name/code: `1.7.3` / `14`.
+- Version name/code: `1.7.4` / `15`.
 - This source change still requires a successful signed CI build and on-device verification.
 
 
-### Android restore picker hardening in 1.7.3
+### Android restore picker hardening in 1.7.4
 
 - The native file input is nested inside and physically overlays the visible restore control; the tap is delivered directly to the input rather than forwarded through a separate label or synthetic click.
 - JSON file selection advertises both the JSON MIME type and `.json` extension.
 - File content is read through `FileReader` first for Android WebView compatibility, with `Blob.text()` as a fallback.
 - Capacitor 7.6.11's built-in `BridgeWebChromeClient` remains responsible for launching the Android document picker and returning the selected content URI; no replacement WebChromeClient is installed.
-- Version name/code: `1.7.3` / `14`.
+- Version name/code: `1.7.4` / `15`.
 - Source-level tests cannot prove device behavior; a signed build and real-device restore test are still required.

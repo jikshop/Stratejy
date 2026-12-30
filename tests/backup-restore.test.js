@@ -41,17 +41,22 @@ function makeContext(fileText, FileReaderImpl=undefined) {
   };
   const file={text:async()=>fileText};
   const event={target:{files:[file],value:'selected.json'}};
-  vm.runInNewContext(`${extractFunction('importData')}; this.run=importData;`,context);
+  vm.runInNewContext(`${extractFunction('restoreBackupText')}; ${extractFunction('importData')}; this.run=importData;`,context);
   return {context,event,store,calls};
 }
-// The real input must be nested in and cover the visible control so Android receives a direct touch on input.
-assert.match(html, /<label class="btn subtle file-picker-label">⇧ بازیابی<input type="file" id="importFile" accept="application\/json,\.json" class="file-picker-input"/);
-assert.equal((html.match(/id="importFile"/g)||[]).length,1,'exactly one restore input must exist; duplicate IDs can misroute selection');
-assert.match(html, /\.file-picker-input\{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;display:block!important/);
-assert.doesNotMatch(html, /id="importFile"[^>]+class="hidden"/);
-assert.doesNotMatch(html, /id="importFile"[^>]+z-index:-1/);
-assert.match(html, /if\(typeof FileReader==='function'\)/, 'Android WebView should use the established FileReader path first');
-assert.match(html, /file\.text\(\)\.then\(resolve,reject\)/, 'Blob.text must remain a fallback');
+// Android import must use the same native Storage Access Framework family as export.
+assert.match(html, /onclick="importBackup\(\)">⇧ بازیابی/);
+assert.match(html, /async function importBackup\(\)[\s\S]*native\.openBackup\(\)/);
+assert.match(html, /await restoreBackupText\(picked\.content\)/);
+assert.match(html, /async function restoreBackupText\(fileText\)/);
+assert.equal((html.match(/id="importFile"/g)||[]).length,1,'browser fallback must have one input only');
+assert.match(html, /if\(typeof FileReader==='function'\)/, 'browser fallback should use FileReader when available');
+assert.match(html, /file\.text\(\)\.then\(resolve,reject\)/, 'Blob.text must remain a browser fallback');
+const nativeJava = fs.readFileSync('android-template/app/src/main/java/ir/azmoonyar/daftarchestrategy/RahbordNativePlugin.java', 'utf8');
+assert.match(nativeJava, /public void openBackup\(PluginCall call\)/);
+assert.match(nativeJava, /Intent\.ACTION_OPEN_DOCUMENT/);
+assert.match(nativeJava, /backupOpenDocumentResult/);
+assert.match(nativeJava, /readBackupDocument\(call, appContext, source\)/);
 
 (async()=>{
   const notebook={strategies:[{id:'new',name:'بازیابی‌شده',steps:[['مرحله جدید']]}],runs:[],activeRunId:null,projectSpaces:[{id:'p1',name:'فضا',template:'trello',columns:[{id:'c1',name:'کارها'}],items:[]}]};
@@ -64,6 +69,13 @@ assert.match(html, /file\.text\(\)\.then\(resolve,reject\)/, 'Blob.text must rem
   assert.ok([...ok.store.keys()].some(k=>k.startsWith('strategy_notebook_v1_preimport_')),'pre-import recovery snapshot must be retained');
   for(const view of ['home','library','kanban','projects','theme','native','widget'])assert.ok(ok.calls.includes(view),`${view} must refresh after restore`);
   assert.strictEqual(ok.event.target.value,'','file input must reset after restore');
+
+  // A valid exported backup must be allowed to repair unreadable current storage.
+  const damaged=makeContext(JSON.stringify(payload));
+  damaged.context.storageLoadError=new Error('stored notebook JSON is malformed');
+  await damaged.context.run(damaged.event);
+  assert.strictEqual(JSON.parse(damaged.store.get('strategy_notebook_v1')).strategies[0].id,'new','verified backup must recover unreadable current storage');
+  assert.ok([...damaged.store.keys()].some(k=>k.startsWith('strategy_notebook_v1_preimport_')),'raw previous value must be snapshotted before recovery');
 
   class FakeFileReader {
     constructor(text) { this.text = text; }
@@ -79,11 +91,23 @@ assert.match(html, /file\.text\(\)\.then\(resolve,reject\)/, 'Blob.text must rem
   await readerPath.context.run(readerPath.event);
   assert.strictEqual(JSON.parse(readerPath.store.get('strategy_notebook_v1')).strategies[0].id,'new','FileReader path must import selected JSON in Android WebView');
 
+  // The Android-native picker must hand the exact JSON text to the same restore parser.
+  const nativeText=JSON.stringify(payload);
+  let passedNativeContent=null;
+  const nativeContext={
+    nativeBridge:()=>({openBackup:async()=>({selected:true,content:nativeText})}),
+    restoreBackupText:async text=>{passedNativeContent=text;},
+    console:{error(){}},toast:()=>{},document:{getElementById:()=>null}
+  };
+  vm.runInNewContext(`${extractFunction('importBackup')}; this.run=importBackup;`,nativeContext);
+  await nativeContext.run();
+  assert.strictEqual(passedNativeContent,nativeText,'native picker must pass the exact exported JSON without conversion');
+
   const badPayload={...payload,sections:{...payload.sections,notebook:{strategies:[],runs:[]}}};
   badPayload.integrity={algorithm:'SHA-256',digest:'b'.repeat(64)};
   const bad=makeContext(JSON.stringify(badPayload));
   const before=bad.store.get('strategy_notebook_v1');
   await bad.context.run(bad.event);
   assert.strictEqual(bad.store.get('strategy_notebook_v1'),before,'invalid backup must not change current data');
-  console.log('PASS: restore after restart, FileReader and Blob.text paths, verified pre-import snapshot, UI refresh, file input reset, and invalid-integrity rejection');
+  console.log('PASS: exact v2 JSON handoff from Android SAF picker, browser fallback, restore after restart, verified pre-import snapshot, UI refresh, and invalid-integrity rejection');
 })().catch(error=>{console.error(error);process.exitCode=1});
