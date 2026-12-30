@@ -44,6 +44,13 @@ function makeContext(fileText) {
   vm.runInNewContext(`${extractFunction('importData')}; this.run=importData;`,context);
   return {context,event,store,calls};
 }
+// The restore control must activate the native picker through a visible label,
+// not a display:none input and a synthetic click (unreliable in some Android WebViews).
+assert.match(html, /<label[^>]+for=\"importFile\"[^>]*>⇧ بازیابی<\/label>/);
+assert.match(html, /id=\"importFile\"[^>]+class=\"file-picker-input\"/);
+assert.doesNotMatch(html, /id=\"importFile\"[^>]+class=\"hidden\"/);
+assert.doesNotMatch(html, /function importButton\(\)\s*\{[^}]*\.click\(\)/);
+
 (async()=>{
   const notebook={strategies:[{id:'new',name:'بازیابی‌شده',steps:[['مرحله جدید']]}],runs:[],activeRunId:null,projectSpaces:[{id:'p1',name:'فضا',template:'trello',columns:[{id:'c1',name:'کارها'}],items:[]}]};
   const payload={format:'daftarche-rahbord-backup',formatVersion:2,app:{packageId:'ir.azmoonyar.daftarchestrategy'},sections:{notebook,theme:{level:'balanced',mode:'system',accent:'teal',density:'comfortable'},overlayEnabled:false,reminders:[],remindersIncluded:false}};

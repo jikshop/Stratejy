@@ -4,7 +4,7 @@
 
 ## مشخصات انتشار
 - Application ID: `ir.azmoonyar.daftarchestrategy`
-- Version name/code: `1.7.1` / `12`
+- Version name/code: `1.7.2` / `13`
 - Android min SDK: 23
 - Target/compile SDK: 35
 - Web origin: `https://localhost`
@@ -100,3 +100,12 @@ The independent Project Center provides offline, local workspaces using Trello-i
 - Restore no longer depends on a volatile same-session backup-export flag. A verified local pre-import snapshot is created before applying a backup.
 - Backup files are read with a File API fallback for Android WebView environments.
 - Notebook, project workspace, Kanban, theme, native overlay and widget views are refreshed after a successful restore.
+
+
+## Android restore picker fix in 1.7.2
+
+- The restore control now uses a visible HTML label associated with a native file input.
+- The input remains in the accessibility tree and is not `display:none`, avoiding synthetic `input.click()` activation in Android WebView.
+- Backup validation, SHA-256 checks, pre-import snapshot and rollback behavior remain in place.
+- Version name/code: `1.7.2` / `13`.
+- This source change still requires a successful signed CI build and on-device verification.
