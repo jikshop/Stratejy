@@ -26,10 +26,10 @@ main{min-width:0}.topbar{display:flex;justify-content:space-between;align-items:
 .strategy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.strategy{background:#15243a;border:1px solid var(--line);border-radius:15px;padding:15px;transition:.2s}.strategy:hover{border-color:#4b718d;transform:translateY(-2px)}.strategy-head{display:flex;justify-content:space-between;gap:8px}.strategy h3{margin:0;font-size:15px}.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#203e4a;color:#8ce8da;font-size:10px}.strategy p{font-size:12px;color:var(--muted);min-height:40px;margin:8px 0}.progress{height:6px;background:#29394f;border-radius:8px;overflow:hidden}.progress i{height:100%;display:block;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:8px}.strategy-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11px;color:var(--muted)}
 .empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed #3a4a60;border-radius:15px}
 .hidden{display:none!important}
-/* Keep the native file input in the accessibility tree: display:none can prevent some Android WebViews from opening the chooser. */
-.file-picker-input{position:fixed!important;left:0!important;bottom:0!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;z-index:-1!important}
-.file-picker-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.file-picker-input:focus-visible + .file-picker-label{outline:3px solid var(--focus,#7dd3fc);outline-offset:3px}
+/* The transparent native input covers the visible restore control. A real touch therefore lands on the input itself instead of relying on label forwarding or a scripted click, which is more reliable in Android WebView. */
+.file-picker-label{position:relative!important;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;isolation:isolate}
+.file-picker-input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;display:block!important;cursor:pointer!important;z-index:2!important;margin:0!important;padding:0!important}
+.file-picker-input:focus-visible{outline:3px solid var(--focus,#7dd3fc);outline-offset:-3px}
 .editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#b9c7d9}.field input,.field textarea,.field select{width:100%;background:#0c1727;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--text);outline:none}.field textarea{min-height:82px;resize:vertical}.step-edit{background:#15243a;border:1px solid var(--line);padding:12px;border-radius:13px;margin:10px 0}.step-edit-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.step-edit .field{margin-top:8px}
 .runhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.run-title h2{margin:0 0 4px}.run-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:15px;margin-top:15px}
 .roadmap{padding:15px;background:#0e1929;border:1px solid var(--line);border-radius:15px;min-width:0;overflow:visible}.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,78px),1fr));align-items:start;gap:14px 7px;min-width:0;width:100%;padding:10px 5px 15px}.node-wrap{display:flex;align-items:flex-start;justify-content:center;min-width:0}.node{width:100%;max-width:100px;min-width:0;text-align:center;cursor:pointer;background:transparent;color:var(--muted);padding:0 3px}.node-circle{width:43px;height:43px;border-radius:50%;border:2px solid #52627a;margin:0 auto 7px;display:grid;place-items:center;background:#17243a;font-size:14px;font-weight:800;transition:.2s}.node .node-label{font-size:10px;line-height:1.4;display:block;width:100%;max-width:100%;overflow-wrap:anywhere;word-break:normal}.node.current .node-circle{border:3px solid var(--teal);background:#16443f;color:#a9fff1;box-shadow:0 0 0 5px #42d6c21a}.node.done .node-circle{background:#174b3c;border-color:var(--green);color:#b5ffdb}.node.failed .node-circle{background:#512b35;border-color:var(--red);color:#ffd0d4}.node.review .node-circle{border-color:var(--amber);color:#ffe0a6}.connector{display:none}.connector.done{background:var(--green)}
@@ -174,7 +174,7 @@ body[data-theme-mode="light"] .kb-column{background:#f7f9fc}body[data-theme-mode
  <div class="sidebar-foot">نسخه ۱.۷.۰ · ذخیره‌سازی محلی در همین دستگاه<br>اطلاعات شما به سرور ارسال نمی‌شود.</div>
 </aside>
 <main>
- <header class="topbar"><div><div class="eyebrow">THINK · PLAN · EXECUTE · LEARN</div><h1 id="pageTitle">فضای مدیریت راهبردها</h1></div><div class="top-actions"><label class="btn subtle file-picker-label" for="importFile">⇧ بازیابی</label><button class="btn subtle" onclick="exportData()">⇩ پشتیبان‌گیری</button><button class="btn subtle" onclick="showView('settings')">⚙ تنظیمات</button><button class="btn primary" onclick="newStrategy()">＋ راهبرد جدید</button></div></header>
+ <header class="topbar"><div><div class="eyebrow">THINK · PLAN · EXECUTE · LEARN</div><h1 id="pageTitle">فضای مدیریت راهبردها</h1></div><div class="top-actions"><label class="btn subtle file-picker-label">⇧ بازیابی<input type="file" id="importFile" accept="application/json,.json" class="file-picker-input" aria-label="انتخاب فایل پشتیبان JSON" onchange="importData(event)"></label><button class="btn subtle" onclick="exportData()">⇩ پشتیبان‌گیری</button><button class="btn subtle" onclick="showView('settings')">⚙ تنظیمات</button><button class="btn primary" onclick="newStrategy()">＋ راهبرد جدید</button></div></header>
  <section id="homeView" class="view">
   <div class="grid">
    <div class="card span12"><div class="toolbar"><div><h2>از مسئله تا نتیجه</h2><div class="smalltext">روش خود را بسازید، اجرا کنید، بیاموزید و دوباره به کار بگیرید.</div></div><span class="tag">فضای شخصی حل مسئله</span></div>
@@ -257,11 +257,10 @@ body[data-theme-mode="light"] .kb-column{background:#f7f9fc}body[data-theme-mode
    <iframe id="aiPromptFrame" title="سازنده پرامپت AI" loading="lazy" style="display:block;width:100%;height:1250px;border:0;background:#f4f6fb"></iframe>
   </div>
  </section>
- <footer>دفترچه راهبرد · نسخه ۱.۷.۲ · داده‌ها در حافظه مرورگر شما نگهداری می‌شوند.</footer>
+ <footer>دفترچه راهبرد · نسخه ۱.۷.۳ · داده‌ها در حافظه مرورگر شما نگهداری می‌شوند.</footer>
 </main>
 </div>
 <div id="modalRoot"></div>
-<input type="file" id="importFile" accept=".json,application/json,text/json" class="file-picker-input" aria-label="انتخاب فایل پشتیبان JSON" onchange="importData(event)">
 <script>
 const KEY='strategy_notebook_v1';
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -470,7 +469,7 @@ async function exportData(){
   validateNotebook(data);const theme=readTheme();validateTheme(theme);
   const native=nativeBridge();let reminders=[];let remindersIncluded=false;
   if(native&&typeof native.listReminders==='function'){const result=await native.listReminders();reminders=Array.isArray(result?.reminders)?result.reminders:[];validateReminders(reminders);remindersIncluded=true}
-  const payload={format:'daftarche-rahbord-backup',formatVersion:2,createdAt:new Date().toISOString(),app:{packageId:'ir.azmoonyar.daftarchestrategy',version:'1.7.2'},sections:{notebook:data,theme,overlayEnabled:readStoredValue('rahbord_overlay_enabled')==='1',reminders,remindersIncluded}};
+  const payload={format:'daftarche-rahbord-backup',formatVersion:2,createdAt:new Date().toISOString(),app:{packageId:'ir.azmoonyar.daftarchestrategy',version:'1.7.3'},sections:{notebook:data,theme,overlayEnabled:readStoredValue('rahbord_overlay_enabled')==='1',reminders,remindersIncluded}};
   payload.integrity={algorithm:'SHA-256',digest:await backupDigest(payload)};
   const backupText=JSON.stringify(payload,null,2);
   if(native&&typeof native.saveBackup==='function'){
@@ -488,7 +487,7 @@ async function exportData(){
 async function importData(e){
  const file=e.target.files?.[0];if(!file)return;
  try{
-  const fileText=typeof file.text==='function'?await file.text():await new Promise((resolve,reject)=>{if(typeof FileReader==='undefined'){reject(new Error('خواندن فایل در این محیط پشتیبانی نمی‌شود.'));return}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('خواندن فایل ناموفق بود.'));reader.onabort=()=>reject(new Error('خواندن فایل لغو شد.'));reader.readAsText(file,'UTF-8')});const parsed=JSON.parse(fileText);let notebook,theme=null,overlay=null,reminders=null,legacy=false;
+  const fileText=await new Promise((resolve,reject)=>{if(typeof FileReader==='function'){const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('خواندن فایل ناموفق بود.'));reader.onabort=()=>reject(new Error('خواندن فایل لغو شد.'));reader.readAsText(file,'UTF-8');return}if(typeof file.text==='function'){file.text().then(resolve,reject);return}reject(new Error('خواندن فایل در این محیط پشتیبانی نمی‌شود.'))});const parsed=JSON.parse(fileText);let notebook,theme=null,overlay=null,reminders=null,legacy=false;
   if(parsed?.format==='daftarche-rahbord-backup'){
    if(parsed.formatVersion!==2||parsed.integrity?.algorithm!=='SHA-256'||typeof parsed.integrity.digest!=='string')throw new Error('نسخه یا ساختار قالب پشتیبان پشتیبانی نمی‌شود.');
    if(parsed.app?.packageId!=='ir.azmoonyar.daftarchestrategy')throw new Error('این فایل پشتیبان متعلق به برنامه دیگری است.');

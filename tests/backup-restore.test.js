@@ -15,7 +15,7 @@ function extractFunction(name) {
   }
   throw new Error(`could not extract ${name}`);
 }
-function makeContext(fileText) {
+function makeContext(fileText, FileReaderImpl=undefined) {
   const store = new Map([['strategy_notebook_v1', JSON.stringify({strategies:[{id:'old',name:'قدیمی',steps:[['مرحله']]}],runs:[],activeRunId:null})]]);
   const calls = [];
   const context = {
@@ -37,19 +37,21 @@ function makeContext(fileText) {
     renderKanban:()=>calls.push('kanban'), renderProjectHub:()=>calls.push('projects'),
     loadThemeControls:()=>calls.push('theme'), syncNativeRun:()=>calls.push('native'),
     syncKanbanHomeWidget:()=>calls.push('widget'),
-    FileReader:undefined,
+    FileReader:FileReaderImpl,
   };
   const file={text:async()=>fileText};
   const event={target:{files:[file],value:'selected.json'}};
   vm.runInNewContext(`${extractFunction('importData')}; this.run=importData;`,context);
   return {context,event,store,calls};
 }
-// The restore control must activate the native picker through a visible label,
-// not a display:none input and a synthetic click (unreliable in some Android WebViews).
-assert.match(html, /<label[^>]+for=\"importFile\"[^>]*>⇧ بازیابی<\/label>/);
-assert.match(html, /id=\"importFile\"[^>]+class=\"file-picker-input\"/);
-assert.doesNotMatch(html, /id=\"importFile\"[^>]+class=\"hidden\"/);
-assert.doesNotMatch(html, /function importButton\(\)\s*\{[^}]*\.click\(\)/);
+// The real input must be nested in and cover the visible control so Android receives a direct touch on input.
+assert.match(html, /<label class="btn subtle file-picker-label">⇧ بازیابی<input type="file" id="importFile" accept="application\/json,\.json" class="file-picker-input"/);
+assert.equal((html.match(/id="importFile"/g)||[]).length,1,'exactly one restore input must exist; duplicate IDs can misroute selection');
+assert.match(html, /\.file-picker-input\{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;display:block!important/);
+assert.doesNotMatch(html, /id="importFile"[^>]+class="hidden"/);
+assert.doesNotMatch(html, /id="importFile"[^>]+z-index:-1/);
+assert.match(html, /if\(typeof FileReader==='function'\)/, 'Android WebView should use the established FileReader path first');
+assert.match(html, /file\.text\(\)\.then\(resolve,reject\)/, 'Blob.text must remain a fallback');
 
 (async()=>{
   const notebook={strategies:[{id:'new',name:'بازیابی‌شده',steps:[['مرحله جدید']]}],runs:[],activeRunId:null,projectSpaces:[{id:'p1',name:'فضا',template:'trello',columns:[{id:'c1',name:'کارها'}],items:[]}]};
@@ -63,11 +65,25 @@ assert.doesNotMatch(html, /function importButton\(\)\s*\{[^}]*\.click\(\)/);
   for(const view of ['home','library','kanban','projects','theme','native','widget'])assert.ok(ok.calls.includes(view),`${view} must refresh after restore`);
   assert.strictEqual(ok.event.target.value,'','file input must reset after restore');
 
+  class FakeFileReader {
+    constructor(text) { this.text = text; }
+    readAsText(file, encoding) {
+      assert.strictEqual(encoding, 'UTF-8');
+      this.result = this.text;
+      this.onload();
+    }
+  }
+  const readerText=JSON.stringify(payload);
+  const ReaderForPayload=class extends FakeFileReader { constructor(){super(readerText);} };
+  const readerPath=makeContext(readerText,ReaderForPayload);
+  await readerPath.context.run(readerPath.event);
+  assert.strictEqual(JSON.parse(readerPath.store.get('strategy_notebook_v1')).strategies[0].id,'new','FileReader path must import selected JSON in Android WebView');
+
   const badPayload={...payload,sections:{...payload.sections,notebook:{strategies:[],runs:[]}}};
   badPayload.integrity={algorithm:'SHA-256',digest:'b'.repeat(64)};
   const bad=makeContext(JSON.stringify(badPayload));
   const before=bad.store.get('strategy_notebook_v1');
   await bad.context.run(bad.event);
   assert.strictEqual(bad.store.get('strategy_notebook_v1'),before,'invalid backup must not change current data');
-  console.log('PASS: restore after restart, verified pre-import snapshot, UI refresh, file input reset, and invalid-integrity rejection');
+  console.log('PASS: restore after restart, FileReader and Blob.text paths, verified pre-import snapshot, UI refresh, file input reset, and invalid-integrity rejection');
 })().catch(error=>{console.error(error);process.exitCode=1});
