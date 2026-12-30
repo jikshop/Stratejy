@@ -117,7 +117,7 @@ jobs:
           fi
 
           "$BUILD_TOOLS/aapt" dump badging "signing-output/daftarche-rahbord-v${APP_VERSION}.apk" \
-            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='11' versionName='${APP_VERSION}'"
+            | grep -F "package: name='ir.azmoonyar.daftarchestrategy' versionCode='12' versionName='${APP_VERSION}'"
           (cd signing-output && sha256sum "daftarche-rahbord-v${APP_VERSION}.apk" \
             | tee SHA256SUMS.txt)
 

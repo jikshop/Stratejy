@@ -4,7 +4,7 @@
 
 ## مشخصات انتشار
 - Application ID: `ir.azmoonyar.daftarchestrategy`
-- Version name/code: `1.7.0` / `11`
+- Version name/code: `1.7.1` / `12`
 - Android min SDK: 23
 - Target/compile SDK: 35
 - Web origin: `https://localhost`
@@ -93,3 +93,10 @@ The in-app dashboard has four configurable widget types: Kanban summary, due/ove
 ## Project workspaces in 1.7.0
 
 The independent Project Center provides offline, local workspaces using Trello-inspired boards and cards, Jira-inspired issues (Epic/Story/Task/Bug, story points, sprint and component), Scrum backlog/sprint workflow, and a classic staged-project template. These are local templates and do not connect to Trello Cloud or Jira Cloud. Project spaces and items are stored in the main notebook record and therefore travel with the existing backup/restore format.
+
+
+## Backup restore fix in 1.7.1
+
+- Restore no longer depends on a volatile same-session backup-export flag. A verified local pre-import snapshot is created before applying a backup.
+- Backup files are read with a File API fallback for Android WebView environments.
+- Notebook, project workspace, Kanban, theme, native overlay and widget views are refreshed after a successful restore.

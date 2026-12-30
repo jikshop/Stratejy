@@ -253,7 +253,7 @@ body[data-theme-mode="light"] .kb-column{background:#f7f9fc}body[data-theme-mode
    <iframe id="aiPromptFrame" title="سازنده پرامپت AI" loading="lazy" style="display:block;width:100%;height:1250px;border:0;background:#f4f6fb"></iframe>
   </div>
  </section>
- <footer>دفترچه راهبرد · نسخه ۱.۶.۱ · داده‌ها در حافظه مرورگر شما نگهداری می‌شوند.</footer>
+ <footer>دفترچه راهبرد · نسخه ۱.۷.۱ · داده‌ها در حافظه مرورگر شما نگهداری می‌شوند.</footer>
 </main>
 </div>
 <div id="modalRoot"></div>
@@ -466,7 +466,7 @@ async function exportData(){
   validateNotebook(data);const theme=readTheme();validateTheme(theme);
   const native=nativeBridge();let reminders=[];let remindersIncluded=false;
   if(native&&typeof native.listReminders==='function'){const result=await native.listReminders();reminders=Array.isArray(result?.reminders)?result.reminders:[];validateReminders(reminders);remindersIncluded=true}
-  const payload={format:'daftarche-rahbord-backup',formatVersion:2,createdAt:new Date().toISOString(),app:{packageId:'ir.azmoonyar.daftarchestrategy',version:'1.5.4'},sections:{notebook:data,theme,overlayEnabled:readStoredValue('rahbord_overlay_enabled')==='1',reminders,remindersIncluded}};
+  const payload={format:'daftarche-rahbord-backup',formatVersion:2,createdAt:new Date().toISOString(),app:{packageId:'ir.azmoonyar.daftarchestrategy',version:'1.7.1'},sections:{notebook:data,theme,overlayEnabled:readStoredValue('rahbord_overlay_enabled')==='1',reminders,remindersIncluded}};
   payload.integrity={algorithm:'SHA-256',digest:await backupDigest(payload)};
   const backupText=JSON.stringify(payload,null,2);
   if(native&&typeof native.saveBackup==='function'){
@@ -484,7 +484,7 @@ async function exportData(){
 async function importData(e){
  const file=e.target.files?.[0];if(!file)return;
  try{
-  const parsed=JSON.parse(await file.text());let notebook,theme=null,overlay=null,reminders=null,legacy=false;
+  const fileText=typeof file.text==='function'?await file.text():await new Promise((resolve,reject)=>{if(typeof FileReader==='undefined'){reject(new Error('خواندن فایل در این محیط پشتیبانی نمی‌شود.'));return}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('خواندن فایل ناموفق بود.'));reader.onabort=()=>reject(new Error('خواندن فایل لغو شد.'));reader.readAsText(file,'UTF-8')});const parsed=JSON.parse(fileText);let notebook,theme=null,overlay=null,reminders=null,legacy=false;
   if(parsed?.format==='daftarche-rahbord-backup'){
    if(parsed.formatVersion!==2||parsed.integrity?.algorithm!=='SHA-256'||typeof parsed.integrity.digest!=='string')throw new Error('نسخه یا ساختار قالب پشتیبان پشتیبانی نمی‌شود.');
    if(parsed.app?.packageId!=='ir.azmoonyar.daftarchestrategy')throw new Error('این فایل پشتیبان متعلق به برنامه دیگری است.');
@@ -499,7 +499,7 @@ async function importData(e){
   }
   notebook=normalizeNotebook(notebook);validateNotebook(notebook);
   if(storageLoadError&&!rawRecoveryExported)throw new Error('ابتدا نسخه خام داده فعلی را دریافت و نگهداری کنید.');
-  if(!storageLoadError&&!backupExported)throw new Error('ابتدا از اطلاعات فعلی خروجی پشتیبان بگیرید.');
+  // A verified local pre-import snapshot is created below; do not gate restore on the volatile export-session flag.
   if(!confirm('آیا فایل پشتیبان فعلی را در محل امن نگهداری کرده‌اید؟ با تأیید، اطلاعات فعلی با محتوای فایل جایگزین می‌شود و یک نسخه محلی پیش از تغییر نیز ساخته خواهد شد.'))return;
   const keys=[KEY,THEME_KEY,'rahbord_overlay_enabled'];const previous={};
   for(const key of keys)previous[key]=readStoredValue(key);
@@ -524,7 +524,8 @@ async function importData(e){
   }
   data=notebook;lastGoodNotebookRaw=JSON.stringify(notebook);currentRunId=(data.activeRunId&&data.runs.some(r=>r.id===data.activeRunId&&r.status==='active')?data.activeRunId:data.runs.find(r=>r.status==='active')?.id)||null;
   storageLoadError=null;rawRecoveryExported=false;backupExported=false;themeLoadError=null;themeStored=legacy?themeStored:theme;
-  renderHome();renderLibrary();loadThemeControls();
+  activeProjectSpaceId=Array.isArray(data.projectSpaces)&&data.projectSpaces.length?data.projectSpaces[0].id:null;
+  renderHome();renderLibrary();renderKanban();renderProjectHub();loadThemeControls();syncNativeRun();syncKanbanHomeWidget();
   toast(legacy?'پشتیبان قدیمی بازیابی شد؛ تنظیمات و یادآورها دست‌نخورده ماندند.':'پشتیبان نسخه ۲ بازیابی و کنترل شد.');
  }catch(err){console.error('Backup import failed:',err);toast('بازیابی انجام نشد: '+(err.message||''))}
  finally{e.target.value=''}

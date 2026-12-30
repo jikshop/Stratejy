@@ -2,7 +2,7 @@
   {
     "path": ".github/workflows/android-signed-release.yml",
     "size": 4737,
-    "sha256": "bb8727b89095dfb014c7c03e403bf4795d8f4a1e66332b54acdb7773dcaebfbd"
+    "sha256": "cb3c5192be1e0cd5a8ff73ca8d098cbcb12d3d8dc80cb161620a59d3e28ab7e7"
   },
   {
     "path": ".gitignore",
@@ -11,8 +11,8 @@
   },
   {
     "path": "README.md",
-    "size": 9279,
-    "sha256": "0daae9d605fe3adf61c8e53424de2b4623aa1a46e30d2ac0f6b0b7794f60a54a"
+    "size": 9665,
+    "sha256": "abecb4294c765a6534d27a95052cc8bcdd721d500465aae0e99ec82c26c0cdaa"
   },
   {
     "path": "SOURCE_ORIGIN.txt",
@@ -22,7 +22,7 @@
   {
     "path": "android-template/app/build.gradle",
     "size": 1365,
-    "sha256": "33cdc7a20112cd178e080bf39c9c05a9996655818efe528104083ca9fb1014bb"
+    "sha256": "47bd86d8314784f80646ba8ae3529b8d57a04ab931ac2008a35cbb64e8a0c63b"
   },
   {
     "path": "android-template/app/src/main/AndroidManifest.xml",
@@ -117,7 +117,7 @@
   {
     "path": "docs/RELEASE_CHECKLIST.md",
     "size": 1659,
-    "sha256": "fdf928a68b19de4316f4e2c7419a2fd350a672f78ee542562d513e0e072bb6ef"
+    "sha256": "32b1f73fbad2ea985f47719a9b5ded341d1f91b67923c7e26067c0d2280dd7b2"
   },
   {
     "path": "docs/REVIEW_NOTES_1.5.0.md",
@@ -156,8 +156,8 @@
   },
   {
     "path": "package.json",
-    "size": 1558,
-    "sha256": "5a4622fda603b9c54a377a76d82c6f0c84789d18a5362968a6be6e8eefaf00ff"
+    "size": 1640,
+    "sha256": "b95513d24fff5cf19f5b41d21af8443c597854f18e33eafe31f5ec2f39e447e3"
   },
   {
     "path": "scripts/build-all.sh",
@@ -167,7 +167,7 @@
   {
     "path": "scripts/check-project.sh",
     "size": 2460,
-    "sha256": "9c670de6fddb7511a8c77d100e4c47566aeca90f36dfc6658c7f4d9392e54df7"
+    "sha256": "8fa4f6d3a49ecf108818625560c30013e3bb7aa6e4ff5c8deb7b88640306a866"
   },
   {
     "path": "scripts/check-web-syntax.py",
@@ -177,7 +177,7 @@
   {
     "path": "scripts/prepare-android.sh",
     "size": 3473,
-    "sha256": "2769e04bb750bfedce69de3e2255df2463566357a08b21faed7ca34027a71c86"
+    "sha256": "cdb43aafa8bb7dcca81f156858e51cb521b41ff60b77d509c22f1d23d1575c76"
   },
   {
     "path": "scripts/push-cleanroom-branch.sh",
@@ -276,8 +276,8 @@
   },
   {
     "path": "source/web/index.html",
-    "size": 143869,
-    "sha256": "a9cbefd62a7b96e3fb95aa5a29ce74973862635a5f2697660c20824fc8f2c13c"
+    "size": 144555,
+    "sha256": "2199533f33190e3e52c5e9baee404f52b6afc8252c3957c9c3396fef592efd75"
   },
   {
     "path": "source/web/index.html.before-notification-fix",
@@ -310,6 +310,11 @@
     "sha256": "aebdcf87846a3004d917440d2490e10362081561f01f6d9535cd26ba21d22fe2"
   },
   {
+    "path": "tests/backup-restore.test.js",
+    "size": 4385,
+    "sha256": "f6f85b1801b030f32d72eb23d3cb9c0195f3dd0ff041c76d05117feac94387ea"
+  },
+  {
     "path": "tests/dashboard-widgets.test.js",
     "size": 2466,
     "sha256": "d10bb8a7b45f424b8e4f587188f53b4b91d9e06e84350181c4092f3ca670f70e"
@@ -322,7 +327,7 @@
   {
     "path": "tests/native-safety.test.js",
     "size": 15652,
-    "sha256": "fde7ed916c588a0ea3c362aa0bbf4fa29ed59bf35a8ab40e73fd9b8db2c180c4"
+    "sha256": "e1da4ea068b47872b4a5feeb39e723538376a729bf3d4110978b7d9d54760888"
   },
   {
     "path": "tests/persistence-gateway.test.js",
@@ -347,7 +352,7 @@
   {
     "path": "tests/save-action-accessibility.test.js",
     "size": 1230,
-    "sha256": "ccd82ddda67e2e20126f70c1ac140f273f8bd6896c09fc79b484fcad9e4d1d5f"
+    "sha256": "8803274c8ddf4a135e13ff374ce7f1b2f4dd4eb1569ce7cf38751acfa7b913bd"
   },
   {
     "path": "tests/step-note-persistence.test.js",
@@ -376,8 +381,8 @@
   },
   {
     "path": "web/index.html",
-    "size": 143869,
-    "sha256": "a9cbefd62a7b96e3fb95aa5a29ce74973862635a5f2697660c20824fc8f2c13c"
+    "size": 144555,
+    "sha256": "2199533f33190e3e52c5e9baee404f52b6afc8252c3957c9c3396fef592efd75"
   },
   {
     "path": "web/manifest.webmanifest",
